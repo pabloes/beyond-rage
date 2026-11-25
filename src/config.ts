@@ -21,6 +21,9 @@ export const HERO = {
   coyote: 0.1                     // margen para saltar tras dejar el suelo
 }
 
+/** PRUEBAS: vida infinita. Poner a false antes de publicar (el HUD lo avisa). */
+export const GOD_MODE = true
+
 export const PLAYER = {
   maxHp: 5,
   hurtCooldown: 0.9               // invulnerabilidad tras golpe

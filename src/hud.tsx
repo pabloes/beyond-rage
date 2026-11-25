@@ -2,7 +2,7 @@ import ReactEcs, { ReactEcsRenderer, UiEntity, Label, Button } from '@dcl/sdk/re
 import { Color4 } from '@dcl/sdk/math'
 import { gs } from './gameState'
 import { BUILD_VERSION, BUILD_TIME } from './version'
-import { COMBAT } from './config'
+import { COMBAT, GOD_MODE } from './config'
 import { retry } from './player'
 
 const CYAN = Color4.create(0.35, 0.9, 1, 1)
@@ -32,7 +32,7 @@ function ui() {
           <UiEntity uiTransform={{ width: Math.max(1, 292 * (gs.hp / gs.maxHp)), height: 14, position: { top: 4, left: 4 }, positionType: 'absolute' }}
             uiBackground={{ color: gs.hp > 2 ? Color4.create(0.2, 1, 0.5, 1) : Color4.create(1, 0.25, 0.25, 1) }} />
         </UiEntity>
-        <Label value={`ZONA ${gs.zone}/3 · ENEMIGOS ${gs.kills}/${gs.totalSpawned}`}
+        <Label value={`${GOD_MODE ? 'GOD MODE · ' : ''}ZONA ${gs.zone}/3 · ENEMIGOS ${gs.kills}/${gs.totalSpawned}`}
           fontSize={14} color={CYAN} textAlign="middle-center"
           uiTransform={{ width: 300, height: 22, flexShrink: 0 }} />
         {/* barra de carga del cañón (hueco fijo para que nada salte) */}

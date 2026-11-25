@@ -2,7 +2,7 @@ import { engine, Transform, InputModifier, AvatarModifierArea, AvatarModifierTyp
 import { Vector3 } from '@dcl/sdk/math'
 import { movePlayerTo } from '~system/RestrictedActions'
 import { gs, fireReset } from './gameState'
-import { PLAYER } from './config'
+import { PLAYER, GOD_MODE } from './config'
 import { heroPos, resetHero } from './hero'
 import { snapCameraToPlayer } from './camera'
 
@@ -41,8 +41,9 @@ export function playerSystem(dt: number) {
 export function damagePlayer(amount: number) {
   if (gs.phase !== 'playing' || hurtTimer > 0) return
   hurtTimer = PLAYER.hurtCooldown
+  gs.hurtFlash = 0.4 // el flash rojo se mantiene: así ves que te han dado
+  if (GOD_MODE) return
   gs.hp -= amount
-  gs.hurtFlash = 0.4
   if (gs.hp <= 0) {
     gs.hp = 0
     gs.phase = 'dead'
