@@ -1,0 +1,63 @@
+{
+  "ecs7": true,
+  "runtimeVersion": "7",
+  "display": {
+    "title": "Beyond Rage — Fase 1",
+    "description": "Beat'em up lateral: abre paso por el castillo con los guanteletes galácticos.",
+    "navmapThumbnail": "images/scene-thumbnail.png",
+    "favicon": "favicon_asset"
+  },
+  "owner": "",
+  "contact": {
+    "name": "",
+    "email": ""
+  },
+  "main": "bin/index.js",
+  "tags": [
+    "game",
+    "beatemup"
+  ],
+  "scene": {
+    "parcels": [
+      "0,0",
+      "1,0",
+      "2,0",
+      "0,1",
+      "1,1",
+      "2,1"
+    ],
+    "base": "0,0"
+  },
+  "requiredPermissions": [
+    "ALLOW_TO_MOVE_PLAYER_INSIDE_SCENE"
+  ],
+  "spawnPoints": [
+    {
+      "name": "spawn1",
+      "default": true,
+      "position": {
+        "x": [
+          5.5,
+          6.5
+        ],
+        "y": [
+          0,
+          0
+        ],
+        "z": [
+          21.5,
+          22.5
+        ]
+      },
+      "cameraTarget": {
+        "x": 24,
+        "y": 2,
+        "z": 22
+      }
+    }
+  ],
+  "featureToggles": {
+    "voiceChat": "enabled",
+    "portableExperiences": "enabled"
+  }
+}

@@ -1,0 +1,130 @@
+import { engine, Entity, Transform, MeshRenderer, Material } from '@dcl/sdk/ecs'
+import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
+import { gs, onReset } from './gameState'
+import { playerPos, damagePlayer } from './player'
+import { LANE_Z } from './config'
+
+export type Projectile = {
+  entity: Entity
+  vx: number
+  vy: number
+  gravity: number
+  life: number
+  damage: number
+  radius: number
+  owner: 'player' | 'enemy'
+  kind: 'pulse' | 'cannon' | 'bomb'
+  hitIds: Set<number>
+}
+
+export const projectiles: Projectile[] = []
+
+export function spawnProjectile(opts: {
+  x: number; y: number
+  vx: number; vy?: number; gravity?: number
+  life: number; damage: number; radius: number
+  owner: 'player' | 'enemy'
+  kind: Projectile['kind']
+  color: Color3
+  scale: number
+  sphere?: boolean
+}) {
+  const e = engine.addEntity()
+  Transform.create(e, {
+    position: Vector3.create(opts.x, opts.y, LANE_Z),
+    scale: Vector3.create(opts.scale, opts.scale * 0.8, opts.scale * 0.8)
+  })
+  if (opts.sphere) MeshRenderer.setSphere(e)
+  else MeshRenderer.setBox(e)
+  Material.setPbrMaterial(e, {
+    albedoColor: Color4.create(opts.color.r, opts.color.g, opts.color.b, 1),
+    emissiveColor: opts.color,
+    emissiveIntensity: 4
+  })
+  projectiles.push({
+    entity: e, vx: opts.vx, vy: opts.vy ?? 0, gravity: opts.gravity ?? 0,
+    life: opts.life, damage: opts.damage, radius: opts.radius,
+    owner: opts.owner, kind: opts.kind, hitIds: new Set<number>()
+  })
+  return e
+}
+
+/** Pequeño "pop" visual al morir algo o explotar una bomba. */
+type Pop = { entity: Entity; t: number; grow: number }
+const pops: Pop[] = []
+export function spawnPop(x: number, y: number, color: Color3, size = 1) {
+  const e = engine.addEntity()
+  Transform.create(e, { position: Vector3.create(x, y, LANE_Z), scale: Vector3.create(0.2, 0.2, 0.2) })
+  MeshRenderer.setSphere(e)
+  Material.setPbrMaterial(e, {
+    albedoColor: Color4.create(color.r, color.g, color.b, 0.7),
+    emissiveColor: color,
+    emissiveIntensity: 5
+  })
+  pops.push({ entity: e, t: 0.25, grow: 6 * size })
+}
+
+export function removeProjectile(p: Projectile) {
+  const i = projectiles.indexOf(p)
+  if (i >= 0) projectiles.splice(i, 1)
+  engine.removeEntity(p.entity)
+}
+
+export function projectileSystem(dt: number) {
+  // pops
+  for (let i = pops.length - 1; i >= 0; i--) {
+    const pop = pops[i]
+    pop.t -= dt
+    if (pop.t <= 0) { engine.removeEntity(pop.entity); pops.splice(i, 1); continue }
+    const t = Transform.getMutable(pop.entity)
+    const s = t.scale.x + pop.grow * dt
+    t.scale.x = t.scale.y = t.scale.z = s
+  }
+  if (gs.phase === 'dead') return
+  const pp = playerPos()
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i]
+    p.life -= dt
+    const t = Transform.getMutable(p.entity)
+    p.vy -= p.gravity * dt
+    t.position.x += p.vx * dt
+    t.position.y += p.vy * dt
+    // bombas: explotan al tocar el suelo
+    if (p.kind === 'bomb' && t.position.y <= 0.12) {
+      explodeBomb(p, t.position.x)
+      continue
+    }
+    if (p.life <= 0 || t.position.x < 0 || t.position.x > 48) {
+      removeProjectile(p)
+      continue
+    }
+    // proyectil enemigo directo contra el jugador
+    if (p.owner === 'enemy' && p.kind !== 'bomb' && pp) {
+      const dx = t.position.x - pp.x
+      const dy = t.position.y - (pp.y + 0.9)
+      if (Math.abs(dx) < p.radius + 0.35 && Math.abs(dy) < p.radius + 0.85) {
+        damagePlayer(p.damage)
+        spawnPop(t.position.x, t.position.y, Color3.create(1, 0.3, 0.3))
+        removeProjectile(p)
+      }
+    }
+  }
+}
+
+import { ENEMY } from './config'
+function explodeBomb(p: Projectile, x: number) {
+  const pp = playerPos()
+  spawnPop(x, 0.3, Color3.create(1, 0.2, 0.9), 1.4)
+  if (pp) {
+    const horizontal = Math.abs(pp.x - x)
+    const abovBlast = pp.y > 0.9 // saltando por encima de la onda
+    if (horizontal < ENEMY.spitter.blastRadius && !abovBlast) damagePlayer(p.damage)
+  }
+  removeProjectile(p)
+}
+
+onReset(() => {
+  for (let i = projectiles.length - 1; i >= 0; i--) removeProjectile(projectiles[i])
+  for (const pop of pops) engine.removeEntity(pop.entity)
+  pops.length = 0
+})

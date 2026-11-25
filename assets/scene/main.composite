@@ -1,0 +1,1133 @@
+{
+ "version": 1,
+ "components": [
+  {
+   "name": "core::Transform",
+   "data": {
+    "512": {
+     "json": {
+      "position": {
+       "x": 24,
+       "y": -0.1,
+       "z": 22
+      },
+      "scale": {
+       "x": 48,
+       "y": 0.2,
+       "z": 10
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "513": {
+     "json": {
+      "position": {
+       "x": 24,
+       "y": 4,
+       "z": 25.5
+      },
+      "scale": {
+       "x": 48,
+       "y": 8,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "514": {
+     "json": {
+      "position": {
+       "x": 24,
+       "y": 4,
+       "z": 20
+      },
+      "scale": {
+       "x": 48,
+       "y": 8,
+       "z": 0.3
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "515": {
+     "json": {
+      "position": {
+       "x": 24,
+       "y": 4,
+       "z": 23.8
+      },
+      "scale": {
+       "x": 48,
+       "y": 8,
+       "z": 0.3
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "516": {
+     "json": {
+      "position": {
+       "x": 0.5,
+       "y": 4,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 10
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "517": {
+     "json": {
+      "position": {
+       "x": 47.5,
+       "y": 4,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 10
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "518": {
+     "json": {
+      "position": {
+       "x": 46.6,
+       "y": 2,
+       "z": 22
+      },
+      "scale": {
+       "x": 0.6,
+       "y": 4,
+       "z": 3.2
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "519": {
+     "json": {
+      "position": {
+       "x": 4,
+       "y": 4,
+       "z": 24.6
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "520": {
+     "json": {
+      "position": {
+       "x": 12,
+       "y": 4,
+       "z": 24.6
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "521": {
+     "json": {
+      "position": {
+       "x": 20,
+       "y": 4,
+       "z": 24.6
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "522": {
+     "json": {
+      "position": {
+       "x": 28,
+       "y": 4,
+       "z": 24.6
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "523": {
+     "json": {
+      "position": {
+       "x": 36,
+       "y": 4,
+       "z": 24.6
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "524": {
+     "json": {
+      "position": {
+       "x": 44,
+       "y": 4,
+       "z": 24.6
+      },
+      "scale": {
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "525": {
+     "json": {
+      "position": {
+       "x": 24,
+       "y": 0.25,
+       "z": 24.1
+      },
+      "scale": {
+       "x": 48,
+       "y": 0.12,
+       "z": 0.06
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "526": {
+     "json": {
+      "position": {
+       "x": 24,
+       "y": 5.5,
+       "z": 24.95
+      },
+      "scale": {
+       "x": 48,
+       "y": 0.12,
+       "z": 0.06
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "527": {
+     "json": {
+      "position": {
+       "x": 6,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "528": {
+     "json": {
+      "position": {
+       "x": 16,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "529": {
+     "json": {
+      "position": {
+       "x": 26,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "530": {
+     "json": {
+      "position": {
+       "x": 36,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "531": {
+     "json": {
+      "position": {
+       "x": 44,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "core::MeshRenderer",
+   "data": {
+    "512": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "513": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "516": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "517": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "518": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "519": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "520": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "521": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "522": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "523": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "524": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "525": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "526": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "core::MeshCollider",
+   "data": {
+    "512": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
+    },
+    "513": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
+    },
+    "514": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
+    },
+    "515": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
+    },
+    "516": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
+    },
+    "517": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "core::Material",
+   "data": {
+    "512": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.25,
+         "g": 0.22,
+         "b": 0.34,
+         "a": 1
+        },
+        "roughness": 0.95,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.18,
+         "g": 0.15,
+         "b": 0.28
+        },
+        "emissiveIntensity": 0.35
+       }
+      }
+     }
+    },
+    "513": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.34,
+         "g": 0.27,
+         "b": 0.5,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.22,
+         "g": 0.17,
+         "b": 0.36
+        },
+        "emissiveIntensity": 0.4
+       }
+      }
+     }
+    },
+    "516": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.28,
+         "g": 0.23,
+         "b": 0.4,
+         "a": 1
+        },
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.2,
+         "g": 0.16,
+         "b": 0.32
+        },
+        "emissiveIntensity": 0.35
+       }
+      }
+     }
+    },
+    "517": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.28,
+         "g": 0.23,
+         "b": 0.4,
+         "a": 1
+        },
+        "roughness": 0.9,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.2,
+         "g": 0.16,
+         "b": 0.32
+        },
+        "emissiveIntensity": 0.35
+       }
+      }
+     }
+    },
+    "518": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.1,
+         "g": 0.02,
+         "b": 0.1,
+         "a": 1
+        },
+        "roughness": 0.6,
+        "metallic": 0.2,
+        "emissiveColor": {
+         "r": 1,
+         "g": 0.25,
+         "b": 0.85
+        },
+        "emissiveIntensity": 2.5
+       }
+      }
+     }
+    },
+    "519": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.14,
+         "g": 0.11,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "520": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.14,
+         "g": 0.11,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "521": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.14,
+         "g": 0.11,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "522": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.14,
+         "g": 0.11,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "523": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.14,
+         "g": 0.11,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "524": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0.0,
+        "emissiveColor": {
+         "r": 0.14,
+         "g": 0.11,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "525": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.02,
+         "g": 0.05,
+         "b": 0.06,
+         "a": 1
+        },
+        "roughness": 0.5,
+        "metallic": 0,
+        "emissiveColor": {
+         "r": 0.35,
+         "g": 0.9,
+         "b": 1
+        },
+        "emissiveIntensity": 3
+       }
+      }
+     }
+    },
+    "526": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.06,
+         "g": 0.02,
+         "b": 0.06,
+         "a": 1
+        },
+        "roughness": 0.5,
+        "metallic": 0,
+        "emissiveColor": {
+         "r": 1,
+         "g": 0.25,
+         "b": 0.85
+        },
+        "emissiveIntensity": 3
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "core::LightSource",
+   "data": {
+    "527": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "528": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "529": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "530": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "531": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    }
+   }
+  },
+  {
+   "name": "core-schema::Name",
+   "data": {
+    "512": {
+     "json": {
+      "value": "Floor"
+     }
+    },
+    "513": {
+     "json": {
+      "value": "Back Wall"
+     }
+    },
+    "514": {
+     "json": {
+      "value": "Front Barrier"
+     }
+    },
+    "515": {
+     "json": {
+      "value": "Back Barrier"
+     }
+    },
+    "516": {
+     "json": {
+      "value": "Left Wall"
+     }
+    },
+    "517": {
+     "json": {
+      "value": "Right Wall"
+     }
+    },
+    "518": {
+     "json": {
+      "value": "Boss Door"
+     }
+    },
+    "519": {
+     "json": {
+      "value": "Pillar 4"
+     }
+    },
+    "520": {
+     "json": {
+      "value": "Pillar 12"
+     }
+    },
+    "521": {
+     "json": {
+      "value": "Pillar 20"
+     }
+    },
+    "522": {
+     "json": {
+      "value": "Pillar 28"
+     }
+    },
+    "523": {
+     "json": {
+      "value": "Pillar 36"
+     }
+    },
+    "524": {
+     "json": {
+      "value": "Pillar 44"
+     }
+    },
+    "525": {
+     "json": {
+      "value": "Neon Strip Low"
+     }
+    },
+    "526": {
+     "json": {
+      "value": "Neon Strip High"
+     }
+    },
+    "527": {
+     "json": {
+      "value": "Corridor Light 12"
+     }
+    },
+    "528": {
+     "json": {
+      "value": "Corridor Light 24"
+     }
+    },
+    "529": {
+     "json": {
+      "value": "Corridor Light 36"
+     }
+    },
+    "530": {
+     "json": {
+      "value": "Corridor Light 36"
+     }
+    },
+    "531": {
+     "json": {
+      "value": "Corridor Light 44"
+     }
+    }
+   },
+   "jsonSchema": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "serializationType": "utf8-string"
+     }
+    },
+    "serializationType": "map"
+   }
+  }
+ ]
+}
