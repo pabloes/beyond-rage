@@ -1,4 +1,4 @@
-import { engine, Entity, Transform, MeshRenderer, Material } from '@dcl/sdk/ecs'
+import { engine, Entity, Transform, MeshRenderer, Material, MaterialTransparencyMode, Billboard, BillboardMode } from '@dcl/sdk/ecs'
 import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
 import { playerPos, damagePlayer } from './player'
@@ -19,6 +19,12 @@ export type Projectile = {
 
 export const projectiles: Projectile[] = []
 
+/** Sprites de proyectil: PNG 2:1 con la cabeza a la derecha (_R) o izquierda (_L). */
+const SPRITES = {
+  pulse:  { size: 2.1, glow: 3.2 },
+  cannon: { size: 3.2, glow: 3.0 }
+} as const
+
 export function spawnProjectile(opts: {
   x: number; y: number
   vx: number; vy?: number; gravity?: number
@@ -28,19 +34,43 @@ export function spawnProjectile(opts: {
   color: Color3
   scale: number
   sphere?: boolean
+  sprite?: keyof typeof SPRITES
 }) {
   const e = engine.addEntity()
-  Transform.create(e, {
-    position: Vector3.create(opts.x, opts.y, LANE_Z),
-    scale: Vector3.create(opts.scale, opts.scale * 0.8, opts.scale * 0.8)
-  })
-  if (opts.sphere) MeshRenderer.setSphere(e)
-  else MeshRenderer.setBox(e)
-  Material.setPbrMaterial(e, {
-    albedoColor: Color4.create(opts.color.r, opts.color.g, opts.color.b, 1),
-    emissiveColor: opts.color,
-    emissiveIntensity: 4
-  })
+  if (opts.sprite) {
+    // plano con PNG que mira a la cámara; la cabeza del cometa va adelantada
+    const sp = SPRITES[opts.sprite]
+    const dir = opts.vx >= 0 ? 'R' : 'L'
+    const src = `assets/images/fx/${opts.sprite}_${dir}.png`
+    Transform.create(e, {
+      position: Vector3.create(opts.x, opts.y, LANE_Z),
+      scale: Vector3.create(sp.size, sp.size / 2, 1)
+    })
+    MeshRenderer.setPlane(e)
+    Billboard.create(e, { billboardMode: BillboardMode.BM_Y })
+    const tex = Material.Texture.Common({ src })
+    Material.setPbrMaterial(e, {
+      texture: tex,
+      emissiveTexture: tex,
+      emissiveColor: Color3.White(),
+      emissiveIntensity: sp.glow,
+      albedoColor: Color4.White(),
+      transparencyMode: MaterialTransparencyMode.MTM_ALPHA_BLEND,
+      castShadows: false
+    })
+  } else {
+    Transform.create(e, {
+      position: Vector3.create(opts.x, opts.y, LANE_Z),
+      scale: Vector3.create(opts.scale, opts.scale * 0.8, opts.scale * 0.8)
+    })
+    if (opts.sphere) MeshRenderer.setSphere(e)
+    else MeshRenderer.setBox(e)
+    Material.setPbrMaterial(e, {
+      albedoColor: Color4.create(opts.color.r, opts.color.g, opts.color.b, 1),
+      emissiveColor: opts.color,
+      emissiveIntensity: 4
+    })
+  }
   projectiles.push({
     entity: e, vx: opts.vx, vy: opts.vy ?? 0, gravity: opts.gravity ?? 0,
     life: opts.life, damage: opts.damage, radius: opts.radius,
