@@ -4,9 +4,9 @@ export const MIN_X = 1.5          // límite izquierdo jugable
 export const MAX_X = 46           // límite derecho (puerta del boss)
 
 export const CAM = {
-  y: 2.5,                         // altura de la cámara
-  z: 14.2,                        // distancia lateral: ~7.8m del carril
-  pitch: 6,                       // grados mirando hacia abajo
+  y: 2.7,                         // centro de vista alto: los pies del avatar caen al 75% de pantalla
+  z: 11.6,                        // distancia ~10.4m → avatar al 75% del tamaño anterior
+  pitch: 0,                       // horizontal
   fov: 55,
   minX: 9.3,                      // clamp para no encuadrar fuera de escena
   maxX: 38,
@@ -28,6 +28,8 @@ export const PLAYER = {
 
 export const COMBAT = {
   pulseCooldown: 0.28,
+  pulseDelay: 0.22,               // el pulso sale cuando el puño está delante
+  cannonDelay: 0.38,              // el cañonazo, al soltar el brazo del throw
   chargeMin: 0.45,                // mantener pulsado ≥ esto → cañonazo
   chargeMax: 1.2,
   pulse:  { speed: 15, life: 0.22, damage: 1, radius: 0.55 },

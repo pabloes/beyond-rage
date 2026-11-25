@@ -7,6 +7,7 @@ import { heroAttackEmote } from './hero'
 import { spawnProjectile } from './projectiles'
 
 let cooldown = 0
+let pending: { charged: boolean; t: number } | null = null
 
 /** Pulso al soltar click/E; manteniendo ≥ chargeMin sale el cañonazo. */
 export function combatSystem(dt: number) {
@@ -18,13 +19,23 @@ export function combatSystem(dt: number) {
     gs.charging = true
     gs.charge = Math.min(COMBAT.chargeMax, gs.charge + dt)
   } else if (gs.charging) {
-    // soltado → disparar
+    // soltado → animación ya, proyectil cuando el puño esté delante
     const charged = gs.charge >= COMBAT.chargeMin
     gs.charging = false
     gs.charge = 0
     if (cooldown <= 0) {
-      fire(charged)
+      heroAttackEmote(charged)
+      pending = { charged, t: charged ? COMBAT.cannonDelay : COMBAT.pulseDelay }
       cooldown = COMBAT.pulseCooldown
+    }
+  }
+
+  // disparo retardado al punto del golpe
+  if (pending) {
+    pending.t -= dt
+    if (pending.t <= 0) {
+      fire(pending.charged)
+      pending = null
     }
   }
 }
@@ -32,8 +43,6 @@ export function combatSystem(dt: number) {
 function fire(charged: boolean) {
   const pp = playerPos()
   if (!pp) return
-  // parado el emote se ve; en movimiento la locomoción lo cancela sin ruido
-  heroAttackEmote(charged)
   const spec = charged ? COMBAT.cannon : COMBAT.pulse
   const y = (gs.crouching ? 0.75 : 1.25) + (pp.y > 0.3 ? pp.y : 0)
   spawnProjectile({
