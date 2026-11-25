@@ -2,8 +2,8 @@
   "ecs7": true,
   "runtimeVersion": "7",
   "display": {
-    "title": "Beyond Rage — Fase 1",
-    "description": "Beat'em up lateral: abre paso por el castillo con los guanteletes galácticos.",
+    "title": "Beyond Rage — Final Stage",
+    "description": "Side-scrolling beat'em up: punch your way through the castle with the galactic gauntlets.",
     "navmapThumbnail": "images/scene-thumbnail.png",
     "favicon": "favicon_asset"
   },

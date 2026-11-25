@@ -27,6 +27,12 @@ function followSystem(dt: number) {
   t.position.x += (targetX - t.position.x) * Math.min(1, dt * CAM.lerp)
 }
 
+/** Devuelve el control a la cámara lateral del juego (tras la cinemática). */
+export function activateGameCamera() {
+  if (!camEntity) return
+  MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: camEntity })
+}
+
 export function snapCameraToPlayer() {
   if (!camEntity) return
   Transform.getMutable(camEntity).position.x = Math.min(CAM.maxX, Math.max(CAM.minX, hero.x))

@@ -1,4 +1,4 @@
-// ── Beyond Rage · Fase 1 ── tunables ──────────────────────────────
+// ── Beyond Rage · Fase final ── tunables ──────────────────────────────
 export const LANE_Z = 22          // centro del pasillo (eje Z)
 export const CORRIDOR_LEN = 64    // largo total del pasillo (4 parcelas en X)
 export const MIN_X = 1.5          // límite izquierdo jugable
@@ -24,6 +24,13 @@ export const HERO = {
 
 /** PRUEBAS: vida infinita. Poner a false antes de publicar (el HUD lo avisa). */
 export const GOD_MODE = true
+
+/** Cinemática de apertura: mapa de campaña → "FASE FINAL". */
+export const INTRO = {
+  enabled: true,                          // false para entrar directo al pasillo
+  src: 'assets/video/intro_map.mp4',
+  duration: 11.6                          // respaldo si el Explorer no informa la real
+}
 
 export const PLAYER = {
   maxHp: 5,

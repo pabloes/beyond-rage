@@ -1,4 +1,4 @@
-export type Phase = 'playing' | 'dead' | 'victory'
+export type Phase = 'intro' | 'playing' | 'dead' | 'victory'
 
 export const gs = {
   phase: 'playing' as Phase,
