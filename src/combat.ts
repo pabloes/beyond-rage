@@ -3,7 +3,7 @@ import { Color3 } from '@dcl/sdk/math'
 import { gs } from './gameState'
 import { COMBAT } from './config'
 import { playerPos } from './player'
-import { heroEmote } from './hero'
+import { heroAttackEmote } from './hero'
 import { spawnProjectile } from './projectiles'
 
 let cooldown = 0
@@ -33,7 +33,7 @@ function fire(charged: boolean) {
   const pp = playerPos()
   if (!pp) return
   // parado el emote se ve; en movimiento la locomoción lo cancela sin ruido
-  heroEmote(charged ? 'throw' : 'punch')
+  heroAttackEmote(charged)
   const spec = charged ? COMBAT.cannon : COMBAT.pulse
   const y = (gs.crouching ? 0.75 : 1.25) + (pp.y > 0.3 ? pp.y : 0)
   spawnProjectile({
