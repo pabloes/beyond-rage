@@ -19,10 +19,10 @@ export type Projectile = {
 
 export const projectiles: Projectile[] = []
 
-/** Sprites de proyectil: PNG 2:1 con la cabeza a la derecha (_R) o izquierda (_L). */
+/** Sprites de proyectil: render del Galactic Gauntlet (Blender) + estela, PNG 2:1, puño a la derecha (_R) o izquierda (_L). */
 const SPRITES = {
-  pulse:  { size: 2.1, glow: 3.2 },
-  cannon: { size: 3.2, glow: 3.0 }
+  pulse:  { size: 2.0, glow: 1.3 },
+  cannon: { size: 2.9, glow: 1.6 }
 } as const
 
 export function spawnProjectile(opts: {
@@ -41,7 +41,7 @@ export function spawnProjectile(opts: {
     // plano con PNG que mira a la cámara; la cabeza del cometa va adelantada
     const sp = SPRITES[opts.sprite]
     const dir = opts.vx >= 0 ? 'R' : 'L'
-    const src = `assets/images/fx/${opts.sprite}_${dir}.png`
+    const src = `assets/images/fx/fist_${opts.sprite}_${dir}.png`
     Transform.create(e, {
       position: Vector3.create(opts.x, opts.y, LANE_Z),
       scale: Vector3.create(sp.size, sp.size / 2, 1)

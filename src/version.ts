@@ -1,3 +1,3 @@
 // Actualizado en cada tanda de cambios — así sabes que ves la última build.
-export const BUILD_VERSION = 'v0.28'
-export const BUILD_TIME = '25/11 12:27'
+export const BUILD_VERSION = 'v0.30'
+export const BUILD_TIME = '25/11 12:42'
