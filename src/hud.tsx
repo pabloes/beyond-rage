@@ -23,28 +23,30 @@ function ui() {
         />
       )}
 
-      {/* barra de vida */}
-      <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 24, left: 24 }, width: 240, height: 26 }}
-        uiBackground={{ color: Color4.create(0, 0, 0, 0.6) }}>
-        <UiEntity uiTransform={{ width: Math.max(1, 232 * (gs.hp / gs.maxHp)), height: 18, position: { top: 4, left: 4 }, positionType: 'absolute' }}
-          uiBackground={{ color: gs.hp > 2 ? Color4.create(0.2, 1, 0.5, 1) : Color4.create(1, 0.25, 0.25, 1) }} />
-      </UiEntity>
-      <Label value={`ZONA ${gs.zone}/3 · ENEMIGOS ${gs.kills}/${gs.totalSpawned}`}
-        fontSize={14} color={CYAN}
-        uiTransform={{ positionType: 'absolute', position: { top: 56, left: 24 }, width: 300, height: 20 }} />
-
-      {/* barra de carga del cañón */}
-      {gs.charging && (
-        <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 82, left: 24 }, width: 160, height: 12 }}
+      {/* HUD de juego: centrado arriba, bajo el badge de notificaciones.
+          Nunca arriba-izquierda: ahí van minimapa, chat y barra lateral del Explorer. */}
+      <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 64, left: 0 }, width: '100%', height: 90, flexDirection: 'column', alignItems: 'center' }}>
+        {/* barra de vida */}
+        <UiEntity uiTransform={{ width: 300, height: 22, flexShrink: 0 }}
           uiBackground={{ color: Color4.create(0, 0, 0, 0.6) }}>
-          <UiEntity uiTransform={{ width: Math.max(1, 154 * Math.min(1, gs.charge / COMBAT.chargeMin)), height: 6, position: { top: 3, left: 3 }, positionType: 'absolute' }}
-            uiBackground={{ color: gs.charge >= COMBAT.chargeMin ? MAGENTA : Color4.create(0.6, 0.6, 0.7, 1) }} />
+          <UiEntity uiTransform={{ width: Math.max(1, 292 * (gs.hp / gs.maxHp)), height: 14, position: { top: 4, left: 4 }, positionType: 'absolute' }}
+            uiBackground={{ color: gs.hp > 2 ? Color4.create(0.2, 1, 0.5, 1) : Color4.create(1, 0.25, 0.25, 1) }} />
         </UiEntity>
-      )}
-      {gs.crouching && gs.phase === 'playing' && (
-        <Label value="▼ AGACHADO" fontSize={14} color={MAGENTA}
-          uiTransform={{ positionType: 'absolute', position: { top: 100, left: 24 }, width: 200, height: 20 }} />
-      )}
+        <Label value={`ZONA ${gs.zone}/3 · ENEMIGOS ${gs.kills}/${gs.totalSpawned}`}
+          fontSize={14} color={CYAN} textAlign="middle-center"
+          uiTransform={{ width: 300, height: 22, flexShrink: 0 }} />
+        {/* barra de carga del cañón (hueco fijo para que nada salte) */}
+        <UiEntity uiTransform={{ width: 160, height: 12, flexShrink: 0 }}
+          uiBackground={{ color: gs.charging ? Color4.create(0, 0, 0, 0.6) : Color4.create(0, 0, 0, 0) }}>
+          {gs.charging && (
+            <UiEntity uiTransform={{ width: Math.max(1, 154 * Math.min(1, gs.charge / COMBAT.chargeMin)), height: 6, position: { top: 3, left: 3 }, positionType: 'absolute' }}
+              uiBackground={{ color: gs.charge >= COMBAT.chargeMin ? MAGENTA : Color4.create(0.6, 0.6, 0.7, 1) }} />
+          )}
+        </UiEntity>
+        <Label value={gs.crouching && gs.phase === 'playing' ? 'AGACHADO' : ''}
+          fontSize={13} color={MAGENTA} textAlign="middle-center"
+          uiTransform={{ width: 200, height: 20, flexShrink: 0 }} />
+      </UiEntity>
 
       {/* versión de la build */}
       <Label
