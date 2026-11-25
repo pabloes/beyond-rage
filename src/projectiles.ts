@@ -2,7 +2,7 @@ import { engine, Entity, Transform, MeshRenderer, Material, MaterialTransparency
 import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
 import { playerPos, damagePlayer } from './player'
-import { LANE_Z } from './config'
+import { LANE_Z, CORRIDOR_LEN } from './config'
 
 export type Projectile = {
   entity: Entity
@@ -124,7 +124,7 @@ export function projectileSystem(dt: number) {
       explodeBomb(p, t.position.x)
       continue
     }
-    if (p.life <= 0 || t.position.x < 0 || t.position.x > 48) {
+    if (p.life <= 0 || t.position.x < 0 || t.position.x > CORRIDOR_LEN) {
       removeProjectile(p)
       continue
     }

@@ -1,5 +1,6 @@
 // ── Beyond Rage · Fase 1 ── tunables ──────────────────────────────
 export const LANE_Z = 22          // centro del pasillo (eje Z)
+export const CORRIDOR_LEN = 64    // largo total del pasillo (4 parcelas en X)
 export const MIN_X = 1.5          // límite izquierdo jugable
 export const MAX_X = 62           // límite derecho (puerta del boss)
 
