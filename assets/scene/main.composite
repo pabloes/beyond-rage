@@ -9,7 +9,7 @@
       "position": {
        "x": 32.0,
        "y": -0.1,
-       "z": 22
+       "z": 22.0
       },
       "scale": {
        "x": 64,
@@ -18,9 +18,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -29,7 +29,7 @@
      "json": {
       "position": {
        "x": 32.0,
-       "y": 4,
+       "y": 4.0,
        "z": 25.5
       },
       "scale": {
@@ -39,9 +39,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -50,8 +50,8 @@
      "json": {
       "position": {
        "x": 32.0,
-       "y": 4,
-       "z": 20
+       "y": 4.0,
+       "z": 20.0
       },
       "scale": {
        "x": 64,
@@ -60,9 +60,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -71,7 +71,7 @@
      "json": {
       "position": {
        "x": 32.0,
-       "y": 4,
+       "y": 4.0,
        "z": 23.8
       },
       "scale": {
@@ -81,9 +81,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -92,8 +92,8 @@
      "json": {
       "position": {
        "x": 0.5,
-       "y": 4,
-       "z": 22
+       "y": 4.0,
+       "z": 22.0
       },
       "scale": {
        "x": 1,
@@ -102,9 +102,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -113,8 +113,8 @@
      "json": {
       "position": {
        "x": 63.5,
-       "y": 4,
-       "z": 22
+       "y": 4.0,
+       "z": 22.0
       },
       "scale": {
        "x": 1,
@@ -123,9 +123,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -134,8 +134,8 @@
      "json": {
       "position": {
        "x": 62.6,
-       "y": 2,
-       "z": 22
+       "y": 2.0,
+       "z": 22.0
       },
       "scale": {
        "x": 0.6,
@@ -144,9 +144,9 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -154,20 +154,20 @@
     "519": {
      "json": {
       "position": {
-       "x": 4,
-       "y": 4,
-       "z": 24.6
+       "x": 8,
+       "y": 0,
+       "z": 22.0
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -175,20 +175,20 @@
     "520": {
      "json": {
       "position": {
-       "x": 12,
-       "y": 4,
-       "z": 24.6
+       "x": 24,
+       "y": 0,
+       "z": 22.0
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -196,20 +196,20 @@
     "521": {
      "json": {
       "position": {
-       "x": 20,
-       "y": 4,
-       "z": 24.6
+       "x": 40,
+       "y": 0,
+       "z": 22.0
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -217,20 +217,20 @@
     "522": {
      "json": {
       "position": {
-       "x": 28,
-       "y": 4,
-       "z": 24.6
+       "x": 56,
+       "y": 0,
+       "z": 22.0
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -238,20 +238,20 @@
     "523": {
      "json": {
       "position": {
-       "x": 36,
-       "y": 4,
-       "z": 24.6
+       "x": 4,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -259,20 +259,20 @@
     "524": {
      "json": {
       "position": {
-       "x": 44,
-       "y": 4,
-       "z": 24.6
+       "x": 12,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -280,20 +280,20 @@
     "525": {
      "json": {
       "position": {
-       "x": 52,
-       "y": 4,
-       "z": 24.6
+       "x": 28,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -301,20 +301,20 @@
     "526": {
      "json": {
       "position": {
-       "x": 60,
-       "y": 4,
-       "z": 24.6
+       "x": 36,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 1,
-       "y": 8,
-       "z": 0.9
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -322,20 +322,20 @@
     "527": {
      "json": {
       "position": {
-       "x": 32.0,
-       "y": 0.25,
-       "z": 24.1
+       "x": 52,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 64,
-       "y": 0.12,
-       "z": 0.06
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -343,20 +343,20 @@
     "528": {
      "json": {
       "position": {
-       "x": 32.0,
-       "y": 5.5,
-       "z": 24.95
+       "x": 60,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 64,
-       "y": 0.12,
-       "z": 0.06
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -364,20 +364,20 @@
     "529": {
      "json": {
       "position": {
-       "x": 6,
-       "y": 4.5,
-       "z": 22
+       "x": 20,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -385,20 +385,20 @@
     "530": {
      "json": {
       "position": {
-       "x": 15,
-       "y": 4.5,
-       "z": 22
+       "x": 44,
+       "y": 0,
+       "z": 25.5
       },
       "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -406,20 +406,20 @@
     "531": {
      "json": {
       "position": {
-       "x": 24,
-       "y": 4.5,
-       "z": 22
+       "x": 8,
+       "y": 0,
+       "z": 17.3
       },
       "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -427,20 +427,20 @@
     "532": {
      "json": {
       "position": {
-       "x": 33,
-       "y": 4.5,
-       "z": 22
+       "x": 24,
+       "y": 0,
+       "z": 17.3
       },
       "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -448,20 +448,20 @@
     "533": {
      "json": {
       "position": {
-       "x": 42,
-       "y": 4.5,
-       "z": 22
+       "x": 40,
+       "y": 0,
+       "z": 17.3
       },
       "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -469,20 +469,20 @@
     "534": {
      "json": {
       "position": {
-       "x": 51,
-       "y": 4.5,
-       "z": 22
+       "x": 56,
+       "y": 0,
+       "z": 17.3
       },
       "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
       },
       "parent": 0
      }
@@ -490,9 +490,30 @@
     "535": {
      "json": {
       "position": {
-       "x": 60,
-       "y": 4.5,
-       "z": 22
+       "x": 6,
+       "y": 0,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "536": {
+     "json": {
+      "position": {
+       "x": 6,
+       "y": 2.35,
+       "z": 24.3
       },
       "scale": {
        "x": 1,
@@ -501,9 +522,660 @@
       },
       "rotation": {
        "x": 0,
-       "y": 0,
+       "y": 0.0,
        "z": 0,
-       "w": 1
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "537": {
+     "json": {
+      "position": {
+       "x": 18,
+       "y": 0,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "538": {
+     "json": {
+      "position": {
+       "x": 18,
+       "y": 2.35,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "539": {
+     "json": {
+      "position": {
+       "x": 30,
+       "y": 0,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "540": {
+     "json": {
+      "position": {
+       "x": 30,
+       "y": 2.35,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "541": {
+     "json": {
+      "position": {
+       "x": 42,
+       "y": 0,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "542": {
+     "json": {
+      "position": {
+       "x": 42,
+       "y": 2.35,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "543": {
+     "json": {
+      "position": {
+       "x": 54,
+       "y": 0,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "544": {
+     "json": {
+      "position": {
+       "x": 54,
+       "y": 2.35,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "545": {
+     "json": {
+      "position": {
+       "x": 62,
+       "y": 0,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "546": {
+     "json": {
+      "position": {
+       "x": 62,
+       "y": 2.35,
+       "z": 24.3
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "547": {
+     "json": {
+      "position": {
+       "x": 10,
+       "y": 0.7,
+       "z": 24.8
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "548": {
+     "json": {
+      "position": {
+       "x": 20,
+       "y": 1.9,
+       "z": 24.8
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "549": {
+     "json": {
+      "position": {
+       "x": 34,
+       "y": 0.7,
+       "z": 24.8
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "550": {
+     "json": {
+      "position": {
+       "x": 44,
+       "y": 1.9,
+       "z": 24.8
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "551": {
+     "json": {
+      "position": {
+       "x": 61.5,
+       "y": 0.7,
+       "z": 24.8
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "552": {
+     "json": {
+      "position": {
+       "x": 3.2,
+       "y": 0,
+       "z": 24.45
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0697564737441253,
+       "z": 0,
+       "w": 0.9975640502598242
+      },
+      "parent": 0
+     }
+    },
+    "553": {
+     "json": {
+      "position": {
+       "x": 3.3,
+       "y": 1.1,
+       "z": 24.45
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": -0.12186934340514748,
+       "z": 0,
+       "w": 0.992546151641322
+      },
+      "parent": 0
+     }
+    },
+    "554": {
+     "json": {
+      "position": {
+       "x": 25.6,
+       "y": 0,
+       "z": 24.45
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": -0.052335956242943835,
+       "z": 0,
+       "w": 0.9986295347545738
+      },
+      "parent": 0
+     }
+    },
+    "555": {
+     "json": {
+      "position": {
+       "x": 48.5,
+       "y": 0,
+       "z": 24.45
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.09584575252022398,
+       "z": 0,
+       "w": 0.9953961983671789
+      },
+      "parent": 0
+     }
+    },
+    "556": {
+     "json": {
+      "position": {
+       "x": 57.4,
+       "y": 0,
+       "z": 24.45
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": -0.03489949670250097,
+       "z": 0,
+       "w": 0.9993908270190958
+      },
+      "parent": 0
+     }
+    },
+    "557": {
+     "json": {
+      "position": {
+       "x": 4.6,
+       "y": 0,
+       "z": 24.2
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "558": {
+     "json": {
+      "position": {
+       "x": 26.9,
+       "y": 0,
+       "z": 24.2
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.17364817766693033,
+       "z": 0,
+       "w": 0.984807753012208
+      },
+      "parent": 0
+     }
+    },
+    "559": {
+     "json": {
+      "position": {
+       "x": 27.8,
+       "y": 0,
+       "z": 24.2
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": -0.3007057995042731,
+       "z": 0,
+       "w": 0.9537169507482269
+      },
+      "parent": 0
+     }
+    },
+    "560": {
+     "json": {
+      "position": {
+       "x": 49.8,
+       "y": 0,
+       "z": 24.2
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.10452846326765347,
+       "z": 0,
+       "w": 0.9945218953682733
+      },
+      "parent": 0
+     }
+    },
+    "561": {
+     "json": {
+      "position": {
+       "x": 58.4,
+       "y": 0,
+       "z": 24.2
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.21643961393810288,
+       "z": 0,
+       "w": 0.9762960071199334
+      },
+      "parent": 0
+     }
+    },
+    "562": {
+     "json": {
+      "position": {
+       "x": 1.8,
+       "y": 0,
+       "z": 27.6
+      },
+      "scale": {
+       "x": 1.15,
+       "y": 1.15,
+       "z": 1.15
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.17364817766693033,
+       "z": 0,
+       "w": 0.984807753012208
+      },
+      "parent": 0
+     }
+    },
+    "563": {
+     "json": {
+      "position": {
+       "x": 15.0,
+       "y": 0,
+       "z": 27.6
+      },
+      "scale": {
+       "x": 0.95,
+       "y": 0.95,
+       "z": 0.95
+      },
+      "rotation": {
+       "x": 0,
+       "y": -0.49999999999999994,
+       "z": 0,
+       "w": 0.8660254037844387
+      },
+      "parent": 0
+     }
+    },
+    "564": {
+     "json": {
+      "position": {
+       "x": 33.0,
+       "y": 0,
+       "z": 27.6
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.9063077870366499,
+       "z": 0,
+       "w": 0.42261826174069944
+      },
+      "parent": 0
+     }
+    },
+    "565": {
+     "json": {
+      "position": {
+       "x": 50.0,
+       "y": 0,
+       "z": 27.6
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.3420201433256687,
+       "z": 0,
+       "w": 0.9396926207859084
+      },
+      "parent": 0
+     }
+    },
+    "566": {
+     "json": {
+      "position": {
+       "x": 62.8,
+       "y": 0,
+       "z": 27.6
+      },
+      "scale": {
+       "x": 1.1,
+       "y": 1.1,
+       "z": 1.1
+      },
+      "rotation": {
+       "x": 0,
+       "y": -0.8191520442889918,
+       "z": 0,
+       "w": 0.573576436351046
+      },
+      "parent": 0
+     }
+    },
+    "567": {
+     "json": {
+      "position": {
+       "x": 32.0,
+       "y": 0.0,
+       "z": 30.8
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
       },
       "parent": 0
      }
@@ -511,149 +1183,315 @@
    }
   },
   {
-   "name": "core::MeshRenderer",
+   "name": "core::GltfContainer",
    "data": {
-    "512": {
-     "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
-     }
-    },
-    "513": {
-     "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
-     }
-    },
-    "516": {
-     "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
-     }
-    },
-    "517": {
-     "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
-     }
-    },
-    "518": {
-     "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
-     }
-    },
     "519": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/floor_slab.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "520": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/floor_slab.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "521": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/floor_slab.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "522": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/floor_slab.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "523": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/wall_segment_a.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "524": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/wall_segment_b.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "525": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/wall_segment_c.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "526": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/wall_segment_a.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "527": {
      "json": {
-      "mesh": {
-       "$case": "box",
-       "box": {
-        "uvs": []
-       }
-      }
+      "src": "assets/Models/castle/wall_segment_c.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
      }
     },
     "528": {
+     "json": {
+      "src": "assets/Models/castle/wall_segment_b.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "529": {
+     "json": {
+      "src": "assets/Models/castle/wall_arch.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "530": {
+     "json": {
+      "src": "assets/Models/castle/wall_arch.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "531": {
+     "json": {
+      "src": "assets/Models/castle/front_ledge.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "532": {
+     "json": {
+      "src": "assets/Models/castle/front_ledge.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "533": {
+     "json": {
+      "src": "assets/Models/castle/front_ledge.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "534": {
+     "json": {
+      "src": "assets/Models/castle/front_ledge.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "535": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "537": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "539": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "541": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "543": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "545": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "547": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "548": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "549": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "550": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "551": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "552": {
+     "json": {
+      "src": "assets/Models/castle/crate.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "553": {
+     "json": {
+      "src": "assets/Models/castle/crate.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "554": {
+     "json": {
+      "src": "assets/Models/castle/crate.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "555": {
+     "json": {
+      "src": "assets/Models/castle/crate.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "556": {
+     "json": {
+      "src": "assets/Models/castle/crate.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "557": {
+     "json": {
+      "src": "assets/Models/castle/barrel.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "558": {
+     "json": {
+      "src": "assets/Models/castle/barrel.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "559": {
+     "json": {
+      "src": "assets/Models/castle/barrel.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "560": {
+     "json": {
+      "src": "assets/Models/castle/barrel.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "561": {
+     "json": {
+      "src": "assets/Models/castle/barrel.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "562": {
+     "json": {
+      "src": "assets/Models/castle/tree_red.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "563": {
+     "json": {
+      "src": "assets/Models/castle/tree_red.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "564": {
+     "json": {
+      "src": "assets/Models/castle/tree_red.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "565": {
+     "json": {
+      "src": "assets/Models/castle/tree_red.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "566": {
+     "json": {
+      "src": "assets/Models/castle/tree_red.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "567": {
+     "json": {
+      "src": "assets/Models/castle/bg_panel.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    }
+   }
+  },
+  {
+   "name": "core::MeshRenderer",
+   "data": {
+    "518": {
      "json": {
       "mesh": {
        "$case": "box",
@@ -721,104 +1559,21 @@
        "box": {}
       }
      }
+    },
+    "518": {
+     "json": {
+      "collisionMask": 2,
+      "mesh": {
+       "$case": "box",
+       "box": {}
+      }
+     }
     }
    }
   },
   {
    "name": "core::Material",
    "data": {
-    "512": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.25,
-         "g": 0.22,
-         "b": 0.34,
-         "a": 1
-        },
-        "roughness": 0.95,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.18,
-         "g": 0.15839999999999999,
-         "b": 0.24480000000000002
-        },
-        "emissiveIntensity": 0.35
-       }
-      }
-     }
-    },
-    "513": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.34,
-         "g": 0.27,
-         "b": 0.5,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.22100000000000003,
-         "g": 0.17550000000000002,
-         "b": 0.325
-        },
-        "emissiveIntensity": 0.4
-       }
-      }
-     }
-    },
-    "516": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.28,
-         "g": 0.23,
-         "b": 0.4,
-         "a": 1
-        },
-        "roughness": 0.9,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.1988,
-         "g": 0.1633,
-         "b": 0.284
-        },
-        "emissiveIntensity": 0.35
-       }
-      }
-     }
-    },
-    "517": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.28,
-         "g": 0.23,
-         "b": 0.4,
-         "a": 1
-        },
-        "roughness": 0.9,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.1988,
-         "g": 0.1633,
-         "b": 0.284
-        },
-        "emissiveIntensity": 0.35
-       }
-      }
-     }
-    },
     "518": {
      "json": {
       "material": {
@@ -841,252 +1596,22 @@
        }
       }
      }
-    },
-    "519": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "520": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "521": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "522": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "523": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "524": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "525": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "526": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.2,
-         "g": 0.17,
-         "b": 0.3,
-         "a": 1
-        },
-        "roughness": 1.0,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.16000000000000003,
-         "g": 0.136,
-         "b": 0.24
-        },
-        "emissiveIntensity": 0.45
-       }
-      }
-     }
-    },
-    "527": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.02,
-         "g": 0.05,
-         "b": 0.06,
-         "a": 1
-        },
-        "roughness": 0.5,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 0.35,
-         "g": 0.9,
-         "b": 1
-        },
-        "emissiveIntensity": 3
-       }
-      }
-     }
-    },
-    "528": {
-     "json": {
-      "material": {
-       "$case": "pbr",
-       "pbr": {
-        "albedoColor": {
-         "r": 0.06,
-         "g": 0.02,
-         "b": 0.06,
-         "a": 1
-        },
-        "roughness": 0.5,
-        "metallic": 0,
-        "emissiveColor": {
-         "r": 1,
-         "g": 0.25,
-         "b": 0.85
-        },
-        "emissiveIntensity": 3
-       }
-      }
-     }
     }
    }
   },
   {
    "name": "core::LightSource",
    "data": {
-    "529": {
+    "536": {
      "json": {
       "active": true,
       "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
+       "r": 1.0,
+       "g": 0.62,
+       "b": 0.3
       },
-      "intensity": 32000,
-      "range": 22,
+      "intensity": 14000,
+      "range": 14,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1094,16 +1619,16 @@
       }
      }
     },
-    "530": {
+    "538": {
      "json": {
       "active": true,
       "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
+       "r": 1.0,
+       "g": 0.62,
+       "b": 0.3
       },
-      "intensity": 32000,
-      "range": 22,
+      "intensity": 14000,
+      "range": 14,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1111,16 +1636,16 @@
       }
      }
     },
-    "531": {
+    "540": {
      "json": {
       "active": true,
       "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
+       "r": 1.0,
+       "g": 0.62,
+       "b": 0.3
       },
-      "intensity": 32000,
-      "range": 22,
+      "intensity": 14000,
+      "range": 14,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1128,16 +1653,16 @@
       }
      }
     },
-    "532": {
+    "542": {
      "json": {
       "active": true,
       "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
+       "r": 1.0,
+       "g": 0.62,
+       "b": 0.3
       },
-      "intensity": 32000,
-      "range": 22,
+      "intensity": 14000,
+      "range": 14,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1145,16 +1670,16 @@
       }
      }
     },
-    "533": {
+    "544": {
      "json": {
       "active": true,
       "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
+       "r": 1.0,
+       "g": 0.62,
+       "b": 0.3
       },
-      "intensity": 32000,
-      "range": 22,
+      "intensity": 14000,
+      "range": 14,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1162,33 +1687,16 @@
       }
      }
     },
-    "534": {
+    "546": {
      "json": {
       "active": true,
       "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
+       "r": 1.0,
+       "g": 0.62,
+       "b": 0.3
       },
-      "intensity": 32000,
-      "range": 22,
-      "shadow": false,
-      "type": {
-       "$case": "point",
-       "point": {}
-      }
-     }
-    },
-    "535": {
-     "json": {
-      "active": true,
-      "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
-      },
-      "intensity": 32000,
-      "range": 22,
+      "intensity": 14000,
+      "range": 14,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1213,12 +1721,12 @@
    "data": {
     "512": {
      "json": {
-      "value": "Floor"
+      "value": "Floor Collider"
      }
     },
     "513": {
      "json": {
-      "value": "Back Wall"
+      "value": "Back Wall Collider"
      }
     },
     "514": {
@@ -1248,87 +1756,247 @@
     },
     "519": {
      "json": {
-      "value": "Pillar 4"
+      "value": "Floor Slab 1"
      }
     },
     "520": {
      "json": {
-      "value": "Pillar 12"
+      "value": "Floor Slab 2"
      }
     },
     "521": {
      "json": {
-      "value": "Pillar 20"
+      "value": "Floor Slab 3"
      }
     },
     "522": {
      "json": {
-      "value": "Pillar 28"
+      "value": "Floor Slab 4"
      }
     },
     "523": {
      "json": {
-      "value": "Pillar 36"
+      "value": "Wall 1"
      }
     },
     "524": {
      "json": {
-      "value": "Pillar 44"
+      "value": "Wall 2"
      }
     },
     "525": {
      "json": {
-      "value": "Pillar 52"
+      "value": "Wall 3"
      }
     },
     "526": {
      "json": {
-      "value": "Pillar 60"
+      "value": "Wall 4"
      }
     },
     "527": {
      "json": {
-      "value": "Neon Strip Low"
+      "value": "Wall 5"
      }
     },
     "528": {
      "json": {
-      "value": "Neon Strip High"
+      "value": "Wall 6"
      }
     },
     "529": {
      "json": {
-      "value": "Corridor Light 6"
+      "value": "Arch 1"
      }
     },
     "530": {
      "json": {
-      "value": "Corridor Light 15"
+      "value": "Arch 2"
      }
     },
     "531": {
      "json": {
-      "value": "Corridor Light 24"
+      "value": "Front Ledge 1"
      }
     },
     "532": {
      "json": {
-      "value": "Corridor Light 33"
+      "value": "Front Ledge 2"
      }
     },
     "533": {
      "json": {
-      "value": "Corridor Light 42"
+      "value": "Front Ledge 3"
      }
     },
     "534": {
      "json": {
-      "value": "Corridor Light 51"
+      "value": "Front Ledge 4"
      }
     },
     "535": {
      "json": {
-      "value": "Corridor Light 60"
+      "value": "Brazier 1"
+     }
+    },
+    "536": {
+     "json": {
+      "value": "Brazier 1 Light"
+     }
+    },
+    "537": {
+     "json": {
+      "value": "Brazier 2"
+     }
+    },
+    "538": {
+     "json": {
+      "value": "Brazier 2 Light"
+     }
+    },
+    "539": {
+     "json": {
+      "value": "Brazier 3"
+     }
+    },
+    "540": {
+     "json": {
+      "value": "Brazier 3 Light"
+     }
+    },
+    "541": {
+     "json": {
+      "value": "Brazier 4"
+     }
+    },
+    "542": {
+     "json": {
+      "value": "Brazier 4 Light"
+     }
+    },
+    "543": {
+     "json": {
+      "value": "Brazier 5"
+     }
+    },
+    "544": {
+     "json": {
+      "value": "Brazier 5 Light"
+     }
+    },
+    "545": {
+     "json": {
+      "value": "Brazier 6"
+     }
+    },
+    "546": {
+     "json": {
+      "value": "Brazier 6 Light"
+     }
+    },
+    "547": {
+     "json": {
+      "value": "Banner 1"
+     }
+    },
+    "548": {
+     "json": {
+      "value": "Banner 2"
+     }
+    },
+    "549": {
+     "json": {
+      "value": "Banner 3"
+     }
+    },
+    "550": {
+     "json": {
+      "value": "Banner 4"
+     }
+    },
+    "551": {
+     "json": {
+      "value": "Banner 5"
+     }
+    },
+    "552": {
+     "json": {
+      "value": "Crate 1"
+     }
+    },
+    "553": {
+     "json": {
+      "value": "Crate 2"
+     }
+    },
+    "554": {
+     "json": {
+      "value": "Crate 3"
+     }
+    },
+    "555": {
+     "json": {
+      "value": "Crate 4"
+     }
+    },
+    "556": {
+     "json": {
+      "value": "Crate 5"
+     }
+    },
+    "557": {
+     "json": {
+      "value": "Barrel 1"
+     }
+    },
+    "558": {
+     "json": {
+      "value": "Barrel 2"
+     }
+    },
+    "559": {
+     "json": {
+      "value": "Barrel 3"
+     }
+    },
+    "560": {
+     "json": {
+      "value": "Barrel 4"
+     }
+    },
+    "561": {
+     "json": {
+      "value": "Barrel 5"
+     }
+    },
+    "562": {
+     "json": {
+      "value": "Tree 1"
+     }
+    },
+    "563": {
+     "json": {
+      "value": "Tree 2"
+     }
+    },
+    "564": {
+     "json": {
+      "value": "Tree 3"
+     }
+    },
+    "565": {
+     "json": {
+      "value": "Tree 4"
+     }
+    },
+    "566": {
+     "json": {
+      "value": "Tree 5"
+     }
+    },
+    "567": {
+     "json": {
+      "value": "Far Backdrop"
      }
     }
    }

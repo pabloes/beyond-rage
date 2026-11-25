@@ -1,4 +1,5 @@
-import { engine, SkyboxTime } from '@dcl/sdk/ecs'
+import { engine } from '@dcl/sdk/ecs'
+import { setupEnvironment } from './environment'
 import { setupSideCamera } from './camera'
 import { setupAvatarOverride, playerSystem } from './player'
 import { buildHero, heroSystem } from './hero'
@@ -9,9 +10,7 @@ import { waveSystem } from './waves'
 import { setupHud } from './hud'
 
 export function main() {
-  // atardecer permanente: castillo oscuro con neones
-  SkyboxTime.createOrReplace(engine.RootEntity, { fixedTime: 69000 }) // ~19:10 crepúsculo
-
+  setupEnvironment()
   setupSideCamera()
   setupAvatarOverride()
   buildHero()

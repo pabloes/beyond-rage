@@ -7,3 +7,16 @@
 | `compose_fx.py` | Compone el sprite final del proyectil (puño + aura + estela + líneas de velocidad) y genera las variantes `_R`/`_L`. `python3 compose_fx.py <dir con fist_*.png> <dir salida> <preview.png>` |
 
 Tras añadir un `_emote.glb` nuevo: reiniciar el dev server **y** relanzar el Explorer (cachea los fallos de carga de emotes toda la sesión).
+
+## Escenario de castillo (fase 1)
+
+| Script | Qué hace |
+|---|---|
+| `gen_castle_textures.py` | Genera las 13 texturas del castillo en `assets/images/castle/` (piedra, suelo, madera, pizarra, hiedra, hojas, estandarte, los 4 paneles del telón de fondo, llama y brasas) y la hoja de contacto `ref/castle_tex_preview.png`. Escrito por Codex a partir de `ref/castle_ref.png`. `python3 tools/gen_castle_textures.py assets/images/castle` |
+| `build_castle.py` | Construye los 12 módulos del escenario en Blender headless y los exporta a `assets/Models/castle/` como `.gltf` + `.bin` con las texturas compartidas en `castle/tex/` (en `.glb` cada modelo embebía su copia y la escena se iba a 25 de 31 texturas; así son 14). `blender -b --factory-startup -P tools/build_castle.py -- assets/images/castle assets/Models/castle` |
+| `castle_layout.py` | Dónde va cada módulo. Fuente única: la usan el render de preview y el generador del composite, así que no pueden descuadrarse. |
+| `gen_castle_composite.py` | Reescribe `assets/scene/main.composite` con los colliders del pasillo + los GltfContainer del layout. `python3 tools/gen_castle_composite.py` |
+| `preview_castle.py` | Render headless del escenario montado desde la cámara real del juego, para revisar sin abrir el Explorer. `blender -b --factory-startup -P tools/preview_castle.py -- assets/Models/castle /tmp/preview 12,32,50` |
+
+Orden al tocar algo: texturas → `build_castle.py` → `gen_castle_composite.py`. El dev server
+recompila `main.crdt` desde el composite solo.
