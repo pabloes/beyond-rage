@@ -183,10 +183,27 @@ export function resetHero() {
   emoteLeft = 0
   Tween.deleteFrom(rootV)
   Transform.getMutable(rootV).position.y = 0
-  Transform.getMutable(avatarH).position.x = hero.x
-  hTween(hero.x, 0, 0)
+  teleportH(hero.x)
   if (gs.crouching) gs.crouching = false
-  play('land') // transición neutra que además machaca cualquier intent aparcado
+  // sin emote aquí: con el avatar llegando, el intent quedaría aparcado y saltaría tarde
+}
+
+/**
+ * Teletransporte instantáneo del AvatarShape.
+ * Escribir el Transform sin tween hace que el motor lo lleve CORRIENDO al
+ * destino (SDKAvatarShapesMotionSystem, 4-10 m/s). Un tween activo cede el
+ * control, así que un micro-tween con inicio = fin = destino lo planta ahí
+ * en el acto; al completarse se queda quieto (el motor no vuelve a
+ * interpolar un tween terminado).
+ */
+function teleportH(x: number) {
+  Tween.createOrReplace(avatarH, {
+    mode: Tween.Mode.Move({ start: Vector3.create(x, 0, 0), end: Vector3.create(x, 0, 0) }),
+    duration: 1,
+    easingFunction: EasingFunction.EF_LINEAR
+  })
+  runDir = 0
+  runSpeed = 0
 }
 
 export function heroSystem(dt: number) {
