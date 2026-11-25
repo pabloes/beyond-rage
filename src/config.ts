@@ -1,7 +1,7 @@
 // ── Beyond Rage · Fase 1 ── tunables ──────────────────────────────
 export const LANE_Z = 22          // centro del pasillo (eje Z)
 export const MIN_X = 1.5          // límite izquierdo jugable
-export const MAX_X = 46           // límite derecho (puerta del boss)
+export const MAX_X = 62           // límite derecho (puerta del boss)
 
 export const CAM = {
   y: 2.7,                         // centro de vista alto: los pies del avatar caen al 75% de pantalla
@@ -9,7 +9,7 @@ export const CAM = {
   pitch: 0,                       // horizontal
   fov: 55,
   minX: 9.3,                      // clamp para no encuadrar fuera de escena
-  maxX: 38,
+  maxX: 54,
   lerp: 5
 }
 

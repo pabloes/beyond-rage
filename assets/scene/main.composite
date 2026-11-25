@@ -7,12 +7,12 @@
     "512": {
      "json": {
       "position": {
-       "x": 24,
+       "x": 32.0,
        "y": -0.1,
        "z": 22
       },
       "scale": {
-       "x": 48,
+       "x": 64,
        "y": 0.2,
        "z": 10
       },
@@ -28,12 +28,12 @@
     "513": {
      "json": {
       "position": {
-       "x": 24,
+       "x": 32.0,
        "y": 4,
        "z": 25.5
       },
       "scale": {
-       "x": 48,
+       "x": 64,
        "y": 8,
        "z": 1
       },
@@ -49,12 +49,12 @@
     "514": {
      "json": {
       "position": {
-       "x": 24,
+       "x": 32.0,
        "y": 4,
        "z": 20
       },
       "scale": {
-       "x": 48,
+       "x": 64,
        "y": 8,
        "z": 0.3
       },
@@ -70,12 +70,12 @@
     "515": {
      "json": {
       "position": {
-       "x": 24,
+       "x": 32.0,
        "y": 4,
        "z": 23.8
       },
       "scale": {
-       "x": 48,
+       "x": 64,
        "y": 8,
        "z": 0.3
       },
@@ -112,7 +112,7 @@
     "517": {
      "json": {
       "position": {
-       "x": 47.5,
+       "x": 63.5,
        "y": 4,
        "z": 22
       },
@@ -133,7 +133,7 @@
     "518": {
      "json": {
       "position": {
-       "x": 46.6,
+       "x": 62.6,
        "y": 2,
        "z": 22
       },
@@ -280,14 +280,14 @@
     "525": {
      "json": {
       "position": {
-       "x": 24,
-       "y": 0.25,
-       "z": 24.1
+       "x": 52,
+       "y": 4,
+       "z": 24.6
       },
       "scale": {
-       "x": 48,
-       "y": 0.12,
-       "z": 0.06
+       "x": 1,
+       "y": 8,
+       "z": 0.9
       },
       "rotation": {
        "x": 0,
@@ -301,12 +301,33 @@
     "526": {
      "json": {
       "position": {
-       "x": 24,
-       "y": 5.5,
-       "z": 24.95
+       "x": 60,
+       "y": 4,
+       "z": 24.6
       },
       "scale": {
-       "x": 48,
+       "x": 1,
+       "y": 8,
+       "z": 0.9
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "527": {
+     "json": {
+      "position": {
+       "x": 32.0,
+       "y": 0.25,
+       "z": 24.1
+      },
+      "scale": {
+       "x": 64,
        "y": 0.12,
        "z": 0.06
       },
@@ -319,7 +340,28 @@
       "parent": 0
      }
     },
-    "527": {
+    "528": {
+     "json": {
+      "position": {
+       "x": 32.0,
+       "y": 5.5,
+       "z": 24.95
+      },
+      "scale": {
+       "x": 64,
+       "y": 0.12,
+       "z": 0.06
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "529": {
      "json": {
       "position": {
        "x": 6,
@@ -340,52 +382,10 @@
       "parent": 0
      }
     },
-    "528": {
-     "json": {
-      "position": {
-       "x": 16,
-       "y": 4.5,
-       "z": 22
-      },
-      "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
-      },
-      "rotation": {
-       "x": 0,
-       "y": 0,
-       "z": 0,
-       "w": 1
-      },
-      "parent": 0
-     }
-    },
-    "529": {
-     "json": {
-      "position": {
-       "x": 26,
-       "y": 4.5,
-       "z": 22
-      },
-      "scale": {
-       "x": 1,
-       "y": 1,
-       "z": 1
-      },
-      "rotation": {
-       "x": 0,
-       "y": 0,
-       "z": 0,
-       "w": 1
-      },
-      "parent": 0
-     }
-    },
     "530": {
      "json": {
       "position": {
-       "x": 36,
+       "x": 15,
        "y": 4.5,
        "z": 22
       },
@@ -406,7 +406,91 @@
     "531": {
      "json": {
       "position": {
-       "x": 44,
+       "x": 24,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "532": {
+     "json": {
+      "position": {
+       "x": 33,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "533": {
+     "json": {
+      "position": {
+       "x": 42,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "534": {
+     "json": {
+      "position": {
+       "x": 51,
+       "y": 4.5,
+       "z": 22
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 0,
+       "w": 1
+      },
+      "parent": 0
+     }
+    },
+    "535": {
+     "json": {
+      "position": {
+       "x": 60,
        "y": 4.5,
        "z": 22
       },
@@ -558,6 +642,26 @@
        }
       }
      }
+    },
+    "527": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
+    },
+    "528": {
+     "json": {
+      "mesh": {
+       "$case": "box",
+       "box": {
+        "uvs": []
+       }
+      }
+     }
     }
    }
   },
@@ -635,11 +739,11 @@
          "a": 1
         },
         "roughness": 0.95,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
          "r": 0.18,
-         "g": 0.15,
-         "b": 0.28
+         "g": 0.15839999999999999,
+         "b": 0.24480000000000002
         },
         "emissiveIntensity": 0.35
        }
@@ -658,11 +762,11 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.22,
-         "g": 0.17,
-         "b": 0.36
+         "r": 0.22100000000000003,
+         "g": 0.17550000000000002,
+         "b": 0.325
         },
         "emissiveIntensity": 0.4
        }
@@ -681,11 +785,11 @@
          "a": 1
         },
         "roughness": 0.9,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.2,
-         "g": 0.16,
-         "b": 0.32
+         "r": 0.1988,
+         "g": 0.1633,
+         "b": 0.284
         },
         "emissiveIntensity": 0.35
        }
@@ -704,11 +808,11 @@
          "a": 1
         },
         "roughness": 0.9,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.2,
-         "g": 0.16,
-         "b": 0.32
+         "r": 0.1988,
+         "g": 0.1633,
+         "b": 0.284
         },
         "emissiveIntensity": 0.35
        }
@@ -750,10 +854,10 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.14,
-         "g": 0.11,
+         "r": 0.16000000000000003,
+         "g": 0.136,
          "b": 0.24
         },
         "emissiveIntensity": 0.45
@@ -773,10 +877,10 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.14,
-         "g": 0.11,
+         "r": 0.16000000000000003,
+         "g": 0.136,
          "b": 0.24
         },
         "emissiveIntensity": 0.45
@@ -796,10 +900,10 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.14,
-         "g": 0.11,
+         "r": 0.16000000000000003,
+         "g": 0.136,
          "b": 0.24
         },
         "emissiveIntensity": 0.45
@@ -819,10 +923,10 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.14,
-         "g": 0.11,
+         "r": 0.16000000000000003,
+         "g": 0.136,
          "b": 0.24
         },
         "emissiveIntensity": 0.45
@@ -842,10 +946,10 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.14,
-         "g": 0.11,
+         "r": 0.16000000000000003,
+         "g": 0.136,
          "b": 0.24
         },
         "emissiveIntensity": 0.45
@@ -865,10 +969,10 @@
          "a": 1
         },
         "roughness": 1.0,
-        "metallic": 0.0,
+        "metallic": 0,
         "emissiveColor": {
-         "r": 0.14,
-         "g": 0.11,
+         "r": 0.16000000000000003,
+         "g": 0.136,
          "b": 0.24
         },
         "emissiveIntensity": 0.45
@@ -877,6 +981,52 @@
      }
     },
     "525": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0,
+        "emissiveColor": {
+         "r": 0.16000000000000003,
+         "g": 0.136,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "526": {
+     "json": {
+      "material": {
+       "$case": "pbr",
+       "pbr": {
+        "albedoColor": {
+         "r": 0.2,
+         "g": 0.17,
+         "b": 0.3,
+         "a": 1
+        },
+        "roughness": 1.0,
+        "metallic": 0,
+        "emissiveColor": {
+         "r": 0.16000000000000003,
+         "g": 0.136,
+         "b": 0.24
+        },
+        "emissiveIntensity": 0.45
+       }
+      }
+     }
+    },
+    "527": {
      "json": {
       "material": {
        "$case": "pbr",
@@ -899,7 +1049,7 @@
       }
      }
     },
-    "526": {
+    "528": {
      "json": {
       "material": {
        "$case": "pbr",
@@ -927,40 +1077,6 @@
   {
    "name": "core::LightSource",
    "data": {
-    "527": {
-     "json": {
-      "active": true,
-      "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
-      },
-      "intensity": 32000,
-      "range": 22,
-      "shadow": false,
-      "type": {
-       "$case": "point",
-       "point": {}
-      }
-     }
-    },
-    "528": {
-     "json": {
-      "active": true,
-      "color": {
-       "r": 0.7,
-       "g": 0.5,
-       "b": 1.0
-      },
-      "intensity": 32000,
-      "range": 22,
-      "shadow": false,
-      "type": {
-       "$case": "point",
-       "point": {}
-      }
-     }
-    },
     "529": {
      "json": {
       "active": true,
@@ -984,7 +1100,7 @@
       "color": {
        "r": 0.7,
        "g": 0.5,
-       "b": 1
+       "b": 1.0
       },
       "intensity": 32000,
       "range": 22,
@@ -1001,7 +1117,75 @@
       "color": {
        "r": 0.7,
        "g": 0.5,
-       "b": 1
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "532": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "533": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "534": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
+      },
+      "intensity": 32000,
+      "range": 22,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "535": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 0.7,
+       "g": 0.5,
+       "b": 1.0
       },
       "intensity": 32000,
       "range": 22,
@@ -1016,6 +1200,16 @@
   },
   {
    "name": "core-schema::Name",
+   "jsonSchema": {
+    "type": "object",
+    "properties": {
+     "value": {
+      "type": "string",
+      "serializationType": "utf8-string"
+     }
+    },
+    "serializationType": "map"
+   },
    "data": {
     "512": {
      "json": {
@@ -1084,49 +1278,59 @@
     },
     "525": {
      "json": {
-      "value": "Neon Strip Low"
+      "value": "Pillar 52"
      }
     },
     "526": {
      "json": {
-      "value": "Neon Strip High"
+      "value": "Pillar 60"
      }
     },
     "527": {
      "json": {
-      "value": "Corridor Light 12"
+      "value": "Neon Strip Low"
      }
     },
     "528": {
      "json": {
-      "value": "Corridor Light 24"
+      "value": "Neon Strip High"
      }
     },
     "529": {
      "json": {
-      "value": "Corridor Light 36"
+      "value": "Corridor Light 6"
      }
     },
     "530": {
      "json": {
-      "value": "Corridor Light 36"
+      "value": "Corridor Light 15"
      }
     },
     "531": {
      "json": {
-      "value": "Corridor Light 44"
-     }
-    }
-   },
-   "jsonSchema": {
-    "type": "object",
-    "properties": {
-     "value": {
-      "type": "string",
-      "serializationType": "utf8-string"
+      "value": "Corridor Light 24"
      }
     },
-    "serializationType": "map"
+    "532": {
+     "json": {
+      "value": "Corridor Light 33"
+     }
+    },
+    "533": {
+     "json": {
+      "value": "Corridor Light 42"
+     }
+    },
+    "534": {
+     "json": {
+      "value": "Corridor Light 51"
+     }
+    },
+    "535": {
+     "json": {
+      "value": "Corridor Light 60"
+     }
+    }
    }
   }
  ]

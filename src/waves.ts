@@ -13,12 +13,12 @@ const zones: Zone[] = [
     spawn: () => { spawnEnemy('bat', 14); spawnEnemy('bat', 18) }
   },
   {
-    triggerX: 15, spawned: false,
-    spawn: () => { spawnEnemy('viper', 25); spawnEnemy('bat', 21) }
+    triggerX: 20, spawned: false,
+    spawn: () => { spawnEnemy('viper', 30); spawnEnemy('bat', 26) }
   },
   {
-    triggerX: 29, spawned: false,
-    spawn: () => { spawnEnemy('spitter', 38); spawnEnemy('viper', 43); spawnEnemy('bat', 35) }
+    triggerX: 36, spawned: false,
+    spawn: () => { spawnEnemy('spitter', 46); spawnEnemy('viper', 52); spawnEnemy('bat', 43) }
   }
 ]
 
@@ -47,7 +47,7 @@ export function waveSystem(dt: number) {
     openDoor()
   }
   // victoria al llegar a la puerta abierta
-  if (gs.doorOpen && pp.x > 44.5) {
+  if (gs.doorOpen && pp.x > 60.5) {
     gs.phase = 'victory'
   }
 }
