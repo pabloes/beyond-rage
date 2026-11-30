@@ -1,0 +1,15 @@
+Beyond Rage — Final Stage
+Copyright (c) 2026 Pablo Estornut
+
+WHAT THE MIT LICENSE COVERS
+
+The MIT License in the LICENSE file covers the SOURCE CODE of this repository:
+src/, tools/, scene.json, tsconfig.json, package.json, .dclignore and the
+repository's documentation.
+
+It does NOT cover the art, audio, video, font and 3D assets under assets/ and
+images/. Those remain the property of their respective authors and are licensed
+separately. Authorship, terms per asset group and the AI disclosure are listed
+in CREDITS.md.
+
+Published for the GAME OVER 2026 Decentraland Game Jam.

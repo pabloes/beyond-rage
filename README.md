@@ -61,7 +61,7 @@ npm run start
 
 ## License and credits
 
-Source code is released under the [MIT License](LICENSE). Art, audio, video, font
+Source code is released under the [MIT License](LICENSE); [NOTICE](NOTICE) states what it covers. Art, audio, video, font
 and 3D assets are **not** covered by it and keep their own terms — authorship,
 licensing and the AI disclosure are listed in [CREDITS.md](CREDITS.md).
 

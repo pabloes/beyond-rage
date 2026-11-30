@@ -3,7 +3,7 @@
 **Beyond Rage — Final Stage** · GAME OVER 2026 Decentraland Game Jam
 Author: Pablo Estornut
 
-Source code is MIT licensed (see [LICENSE](LICENSE)). The assets below are **not**
+Source code is MIT licensed (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The assets below are **not**
 covered by that license; each group keeps the terms listed here.
 
 ## Code

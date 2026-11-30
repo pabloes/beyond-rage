@@ -1,20 +1,3 @@
-Beyond Rage — Final Stage
-=========================
-
-SCOPE OF THIS LICENSE
-
-The MIT License below covers the SOURCE CODE of this repository:
-`src/`, `tools/`, `scene.json`, `tsconfig.json`, `package.json`, `.dclignore`
-and the repository's documentation files.
-
-It does NOT cover the art, audio, video, font and 3D assets under `assets/`
-and `images/`. Those remain the property of their respective authors and are
-licensed separately — see CREDITS.md for authorship and terms of each group.
-
-Published for the GAME OVER 2026 Decentraland Game Jam.
-
----
-
 MIT License
 
 Copyright (c) 2026 Pablo Estornut
