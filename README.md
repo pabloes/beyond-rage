@@ -20,10 +20,10 @@ the creature's heart. What you find in there changes what the fight was about.
 | `Shift` | Walk |
 | Click / `E` | Gauntlet pulse |
 | Hold and release click / `E` | Charged cannon shot |
-| Click / `Space` | Skip a cutscene |
+| Click / `Space` | Skip the opening cutscene |
 
-The closing cinematic plays in the language of your Decentraland client, with a
-song in Spanish or English.
+On the start screen you choose the language of the closing cinematic: Spanish,
+English, Polish or Portuguese.
 
 ## How it plays
 
@@ -66,6 +66,6 @@ and 3D assets are **not** covered by it and keep their own terms — authorship,
 licensing and the AI disclosure are listed in [CREDITS.md](CREDITS.md).
 
 - Project, design and code · Pablo Estornut
-- Galactic gauntlets, campaign map, Wolx design and the Spanish and English ending
-  vocals · Beyond Rage
+- Galactic gauntlets, campaign map, Wolx design and the ending vocals in four
+  languages · Beyond Rage
 - Platform, SDK7 and the base avatar animations · Decentraland
