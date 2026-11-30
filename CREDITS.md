@@ -30,7 +30,7 @@ was produced for this project.
 | Avatar emotes (`assets/asset-packs/*_native`, `run_punch`) | Converted by `tools/anim2glb.py` from the native avatar animation clips of [decentraland/unity-explorer](https://github.com/decentraland/unity-explorer) | Apache-2.0 (Decentraland Foundation) |
 | Custom emotes (`assets/asset-packs/hurt`, `knockdown`, `fly`) | Authored with `tools/gen_hurt_emote.py` and `gen_knockdown_emote.py` on the official Decentraland avatar rig | All rights reserved |
 | Wolx animation clips inside `wolx.glb` | Retargeted by `tools/retarget_ual_wolx.py` from the Universal Animation Library (Standard) | Used under the library's own license; the source library is **not** redistributed in this repository |
-| Background music (`assets/audio/intro_map.mp3`, `assets/audio/music/*.ogg`) | _To be completed by the author before submission_ | — |
+| Background music (`assets/audio/intro_map.mp3`, `assets/audio/music/*.ogg`) | AI-generated for Beyond Rage; see the AI disclosure below | All rights reserved |
 
 Third-party animation libraries under `assets/animation-packs/` are excluded from
 this repository and from the deployed scene (see `.gitignore` and `.dclignore`).
@@ -41,7 +41,8 @@ Generative AI was used for part of this project:
 
 - **Graphics** — 2D art and textures (Flux via the ai-studio MCP), the font glyph
   sheets (Flux) and the stills behind the ending cinematics (gpt-image).
-- **Audio** — the two ending songs and their Spanish and English vocals. The
+- **Audio** — the background music, the two ending songs and their Spanish and
+  English vocals. The
   in-game sound effects and ambience are **not** AI-generated: they are
   synthesised procedurally with numpy by `tools/gen_sfx.py`.
 - **Code** — written with AI assistance (Claude Code, Codex).
