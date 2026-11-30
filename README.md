@@ -7,7 +7,7 @@ Cross a ruined castle with your galactic gauntlets and chase Wolx into a neon
 dimension. Leap between the branches to survive its attacks and punch your way to
 the creature's heart. What you find in there changes what the fight was about.
 
-▶ **Play in Decentraland:** https://decentraland.org/play?realm=zeroxwork.dcl.eth
+▶ **Play in Decentraland:** https://decentraland.org/jump?realm=zeroxwork.dcl.eth
 (desktop client · single player · full run in about five minutes)
 
 ## Controls
