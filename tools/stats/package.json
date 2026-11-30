@@ -1,0 +1,12 @@
+{
+  "name": "beyond-rage-stats",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Beyond Rage stats and leaderboard service",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "PORT=8787 DATA_DIR=.tmp-data node server.js"
+  }
+}

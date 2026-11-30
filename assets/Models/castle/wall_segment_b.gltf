@@ -1,224 +1,224 @@
 {
-	"asset":{
-		"generator":"Khronos glTF Blender I/O v5.1.20",
-		"version":"2.0"
+	"asset": {
+		"generator": "Khronos glTF Blender I/O v5.1.20",
+		"version": "2.0"
 	},
-	"scene":0,
-	"scenes":[
+	"scene": 0,
+	"scenes": [
 		{
-			"name":"Scene",
-			"nodes":[
+			"name": "Scene",
+			"nodes": [
 				0
 			]
 		}
 	],
-	"nodes":[
+	"nodes": [
 		{
-			"mesh":0,
-			"name":"wall_segment_b"
+			"mesh": 0,
+			"name": "wall_segment_b"
 		}
 	],
-	"materials":[
+	"materials": [
 		{
-			"name":"wall_block.001",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":0
+			"name": "wall_block.001",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 0
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8799999952316284
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8799999952316284
 			}
 		},
 		{
-			"alphaMode":"BLEND",
-			"doubleSided":true,
-			"name":"moss_trim.001",
-			"pbrMetallicRoughness":{
-				"baseColorTexture":{
-					"index":1
+			"alphaMode": "BLEND",
+			"doubleSided": true,
+			"name": "moss_trim.001",
+			"pbrMetallicRoughness": {
+				"baseColorTexture": {
+					"index": 1
 				},
-				"metallicFactor":0,
-				"roughnessFactor":0.8999999761581421
+				"metallicFactor": 0,
+				"roughnessFactor": 0.8999999761581421
 			}
 		}
 	],
-	"meshes":[
+	"meshes": [
 		{
-			"name":"wall_segment_b",
-			"primitives":[
+			"name": "wall_segment_b",
+			"primitives": [
 				{
-					"attributes":{
-						"POSITION":0,
-						"NORMAL":1,
-						"TEXCOORD_0":2
+					"attributes": {
+						"POSITION": 0,
+						"NORMAL": 1,
+						"TEXCOORD_0": 2
 					},
-					"indices":3,
-					"material":0
+					"indices": 3,
+					"material": 0
 				},
 				{
-					"attributes":{
-						"POSITION":4,
-						"NORMAL":5,
-						"TEXCOORD_0":6
+					"attributes": {
+						"POSITION": 4,
+						"NORMAL": 5,
+						"TEXCOORD_0": 6
 					},
-					"indices":7,
-					"material":1
+					"indices": 7,
+					"material": 1
 				}
 			]
 		}
 	],
-	"textures":[
+	"textures": [
 		{
-			"sampler":0,
-			"source":0
+			"sampler": 0,
+			"source": 0
 		},
 		{
-			"sampler":0,
-			"source":1
+			"sampler": 0,
+			"source": 1
 		}
 	],
-	"images":[
+	"images": [
 		{
-			"mimeType":"image/png",
-			"name":"wall_block",
-			"uri":"tex/wall_block.png"
+			"mimeType": "image/png",
+			"name": "wall_block",
+			"uri": "tex/wall_block.png"
 		},
 		{
-			"mimeType":"image/png",
-			"name":"moss_trim",
-			"uri":"tex/moss_trim.png"
+			"mimeType": "image/png",
+			"name": "atlas_decor",
+			"uri": "tex/atlas_decor.png"
 		}
 	],
-	"accessors":[
+	"accessors": [
 		{
-			"bufferView":0,
-			"componentType":5126,
-			"count":288,
-			"max":[
-				4,
-				4.119999885559082,
-				0.800000011920929
-			],
-			"min":[
-				-4,
-				0,
+			"bufferView": 0,
+			"componentType": 5126,
+			"count": 288,
+			"type": "VEC3",
+			"min": [
+				-4.0,
+				0.0,
 				-0.699999988079071
 			],
-			"type":"VEC3"
+			"max": [
+				4.0,
+				4.119999885559082,
+				0.800000011920929
+			]
 		},
 		{
-			"bufferView":1,
-			"componentType":5126,
-			"count":288,
-			"type":"VEC3"
+			"bufferView": 1,
+			"componentType": 5126,
+			"count": 288,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":2,
-			"componentType":5126,
-			"count":288,
-			"type":"VEC2"
+			"bufferView": 2,
+			"componentType": 5126,
+			"count": 288,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":3,
-			"componentType":5123,
-			"count":432,
-			"type":"SCALAR"
+			"bufferView": 3,
+			"componentType": 5123,
+			"count": 432,
+			"type": "SCALAR"
 		},
 		{
-			"bufferView":4,
-			"componentType":5126,
-			"count":8,
-			"max":[
-				2.0999999046325684,
-				3.200000047683716,
-				-0.6000000238418579
-			],
-			"min":[
+			"bufferView": 4,
+			"componentType": 5126,
+			"count": 8,
+			"type": "VEC3",
+			"min": [
 				-3.799999952316284,
 				1.600000023841858,
 				-0.6000000238418579
 			],
-			"type":"VEC3"
+			"max": [
+				2.0999999046325684,
+				3.200000047683716,
+				-0.6000000238418579
+			]
 		},
 		{
-			"bufferView":5,
-			"componentType":5126,
-			"count":8,
-			"type":"VEC3"
+			"bufferView": 5,
+			"componentType": 5126,
+			"count": 8,
+			"type": "VEC3"
 		},
 		{
-			"bufferView":6,
-			"componentType":5126,
-			"count":8,
-			"type":"VEC2"
+			"bufferView": 6,
+			"componentType": 5126,
+			"count": 8,
+			"type": "VEC2"
 		},
 		{
-			"bufferView":7,
-			"componentType":5123,
-			"count":12,
-			"type":"SCALAR"
+			"bufferView": 7,
+			"componentType": 5123,
+			"count": 12,
+			"type": "SCALAR"
 		}
 	],
-	"bufferViews":[
+	"bufferViews": [
 		{
-			"buffer":0,
-			"byteLength":3456,
-			"byteOffset":0,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 3456,
+			"byteOffset": 0,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":3456,
-			"byteOffset":3456,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 3456,
+			"byteOffset": 3456,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":2304,
-			"byteOffset":6912,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 2304,
+			"byteOffset": 6912,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":864,
-			"byteOffset":9216,
-			"target":34963
+			"buffer": 0,
+			"byteLength": 864,
+			"byteOffset": 9216,
+			"target": 34963
 		},
 		{
-			"buffer":0,
-			"byteLength":96,
-			"byteOffset":10080,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 96,
+			"byteOffset": 10080,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":96,
-			"byteOffset":10176,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 96,
+			"byteOffset": 10176,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":64,
-			"byteOffset":10272,
-			"target":34962
+			"buffer": 0,
+			"byteLength": 64,
+			"byteOffset": 10272,
+			"target": 34962
 		},
 		{
-			"buffer":0,
-			"byteLength":24,
-			"byteOffset":10336,
-			"target":34963
+			"buffer": 0,
+			"byteLength": 24,
+			"byteOffset": 10336,
+			"target": 34963
 		}
 	],
-	"samplers":[
+	"samplers": [
 		{
-			"magFilter":9729,
-			"minFilter":9987
+			"magFilter": 9729,
+			"minFilter": 9987
 		}
 	],
-	"buffers":[
+	"buffers": [
 		{
-			"byteLength":10360,
-			"uri":"wall_segment_b.bin"
+			"byteLength": 10360,
+			"uri": "wall_segment_b.bin"
 		}
 	]
 }

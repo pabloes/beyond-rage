@@ -3,6 +3,7 @@ import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
 import { COMBAT, ENEMY, LANE_Z, MAX_X, MIN_X } from './config'
 import { playerPos, damagePlayer } from './player'
+import { registerHit } from './runStats'
 import { projectiles, removeProjectile, spawnProjectile, spawnPop } from './projectiles'
 import { sfx } from './sfx'
 import { setFxMaterial } from './fxSprite'
@@ -194,7 +195,7 @@ export function enemySystem(dt: number) {
         : p.radius
       if (Math.abs(pt.x - e.x) < p.radius + 0.5 && Math.abs(pt.y - gs.floorY - cy) < verticalRadius + 0.9) {
         const knockDir = p.vx > 0 ? 1 : -1
-        p.hitIds.add(e.root as number)
+        registerHit(p.hitIds, e.root as number)
         if (p.kind === 'pulse') removeProjectile(p) // el cañonazo atraviesa
         hitEnemy(e, p.damage, knockDir)
         spawnPop(pt.x, pt.y - gs.floorY, Color3.create(1, 1, 1), 0.6)

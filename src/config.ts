@@ -43,7 +43,9 @@ export const MUSIC_VOLUME = 0.25
 /** Videoclip final: una canción por idioma del jugador (ver src/lang.ts). */
 export const END_SONG = {
   es: { src: 'assets/audio/end_es.mp3', video: 'assets/video/ending_es.mp4', duration: 130.12 },
-  en: { src: 'assets/audio/end_en.mp3', video: 'assets/video/ending_en.mp4', duration: 140.583333 }
+  en: { src: 'assets/audio/end_en.mp3', video: 'assets/video/ending_en.mp4', duration: 140.583333 },
+  pl: { src: 'assets/audio/end_pl.mp3', video: 'assets/video/ending_pl.mp4', duration: 148.8 },
+  pt: { src: 'assets/audio/end_pt.mp3', video: 'assets/video/ending_pt.mp4', duration: 129.96 }
 }
 
 /** Wolx, jefe de la sala del trono (x 64..96). */
@@ -78,6 +80,17 @@ export const BOSS = {
 /** Rayos de Wolx (trono, duelo y gigante): segundos entre golpes mientras el haz toca al héroe. */
 export const BEAM_TICK = 0.4
 
+/** Parry de los rayos (AR-188). Tiempos en segundos reales. */
+export const PARRY = {
+  window: 0.3,          // la pulsación vale si el rayo toca al héroe dentro de este margen
+  lockout: 0.5,         // una pulsación anterior más reciente que esto la anula
+  damageShare: 0.25,    // fracción de la vida máxima de Wolx (hacia arriba): trono 3, duelo 5, gigante 12
+  stagger: 1.5,         // Wolx encaja el golpe (tiempo de juego)
+  slowScale: 0.3,
+  slowTime: 0.8,
+  beamTime: 0.5         // duración del haz reflejado
+}
+
 export const PLAYER = {
   maxHp: 5,
   hurtCooldown: 0.9,              // invulnerabilidad tras golpe
@@ -97,9 +110,43 @@ export const COMBAT = {
   cannon: { speed: 19, damage: 3, radius: 0.85 }
 }
 
+/** Golpes seguidos sin recibir daño: cada `hitsPerStep` sube un nivel el multiplicador de monedas (AR-187). */
+export const COMBO = { hitsPerStep: 5, maxMultiplier: 4 }
+
+/** Puntuación total de la partida, base del ranking (AR-210). Tiempo y vidas solo puntúan al ganar. */
+export const SCORE = {
+  perCoin: 100,          // gs.coins ya lleva el multiplicador del combo
+  perComboHit: 50,       // por golpe del combo máximo
+  perAccuracyPoint: 20,  // por punto porcentual de precisión
+  perKill: 25,
+  parTime: 300,          // segundos de fase 'playing': bonus = max(0, parTime − tiempo) × perSecondUnder (#1141)
+  perSecondUnder: 1,
+  perLife: 1000,         // vidas restantes, solo sin continues
+  noContinue: 2000
+}
+
+/** Servicio de stats y leaderboard (AR-211/212), HTTPS sin barra final. Vacío = no se envía ni se pide nada. */
+export const STATS_URL = 'https:/beyond-rage-stats.zeroxwork.com'
+
+/**
+ * Power-ups temporales (AR-185). Se pierden al empezar un combate con Wolx y al cambiar de escenario,
+ * para no alterar los duelos.
+ */
+export const BUFFS = {
+  shield: { duration: 20 },                     // absorbe un golpe o caduca
+  triple: { duration: 8, slope: 0.18 }          // slope = vy / vx de los pulsos laterales (≈10°)
+}
+export type BuffKind = keyof typeof BUFFS
+
+/** PRUEBAS: todo enemigo suelta un power-up, en rotación. Poner a false antes de publicar. */
+export const DEV_BUFF_DROPS = false
+
 export const PICKUPS = {
-  coinChance: 0.5,
-  powerChance: 0.3, // el resto es vida
+  coinChance: 0.34,
+  powerChance: 0.28,
+  buffChance: 0.18, // el resto es vida (0.2)
+  /** Power-ups que caen, en rotación. */
+  buffDrops: ['shield', 'triple'] as readonly BuffKind[],
   size: 0.9,
   gravity: 12,
   reachX: 0.75,

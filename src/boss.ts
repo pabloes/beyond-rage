@@ -4,9 +4,11 @@ import {
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
-import { BEAM_TICK, BOSS, LANE_Z, PLAYER } from './config'
+import { BEAM_TICK, BOSS, LANE_Z, PARRY, PLAYER } from './config'
+import { parryCue, parryDamage, reflectBeam, tryParry } from './parry'
 import { hero, haltHero, setHeroBounds } from './hero'
 import { damagePlayer } from './player'
+import { registerHit } from './runStats'
 import { projectiles, removeProjectile, spawnPop } from './projectiles'
 import { activateGameCamera } from './camera'
 import { closeDoor } from './waves'
@@ -61,6 +63,8 @@ const DEFEAT_STOMACH_SPEED = 0.75
 const DEFEAT_STOMACH_TIME = CLIP_LEN[CLIP.hitStomach] / DEFEAT_STOMACH_SPEED
 const DEFEAT_TIME = CLIP_LEN[CLIP.hitHead] / DEFEAT_HEAD_SPEED + DEFEAT_STOMACH_TIME
 const DEFEAT_BLEND = 0.35   // s finales: fundido de la guardia (manos arriba) a la caminata
+/** hit_to_head ajustado a lo que Wolx tarda en recuperarse de un parry. */
+export const PARRY_REEL_SPEED = CLIP_LEN[CLIP.hitHead] / PARRY.stagger
 
 type State =
   | 'dormant' | 'intro' | 'idle' | 'walk' | 'combo'
@@ -427,16 +431,43 @@ function makeBeam() {
   beamDamage.reset()
 }
 
-/** Wolx beam contact damage: one hit on contact, then one every BEAM_TICK while the contact lasts. */
+function parryBeam() {
+  if (beamE) { removeBeamFx(beamE); beamE = null }
+  const mouth = beamOrigin()
+  b.chain = 0
+  play(CLIP.hitHead, PARRY_REEL_SPEED)
+  enter('stagger', PARRY.stagger)
+  // Puede encadenar enfado, fase 2 o derrota: la cámara lenta va después, sobre el clip que quede.
+  hurtBoss(parryDamage(), mouth)
+  b.poise = 0
+  reflectBeam(b.e, hero.x, hero.y, mouth, BOSS.beamHeight * 0.6)
+}
+
+/**
+ * Wolx beam contact damage: one hit on contact, then one every BEAM_TICK while the contact lasts.
+ * Only the first contact of a beam can be parried.
+ */
 export class BeamDamage {
   private wait = 0
+  private connected = false
 
+  /** Call when a new beam fires. */
   reset() {
     this.wait = 0
+    this.connected = false
   }
 
+  /** True when the contact was parried: no damage, and the caller must reflect the beam. */
   update(dt: number, touching: boolean, damage: number) {
-    if (!touching) return this.reset()
+    if (!this.connected) parryCue()
+    if (!touching) {
+      this.wait = 0
+      return false
+    }
+    if (!this.connected) {
+      this.connected = true
+      if (tryParry()) return true
+    }
     if (this.wait <= 0) {
       this.wait = Math.max(0, this.wait + BEAM_TICK)
       // The usual post-hit invulnerability would swallow the next ticks, so a beam hit grants none.
@@ -447,6 +478,7 @@ export class BeamDamage {
       PLAYER.hurtCooldown = cooldown
     }
     this.wait -= dt
+    return false
   }
 }
 const beamDamage = new BeamDamage()
@@ -520,9 +552,10 @@ export function bossSystem(dt: number) {
       if (p.owner !== 'player' || p.hitIds.has(b.e as number)) continue
       const pt = Transform.get(p.entity).position
       if (Math.abs(pt.x - b.x) < 0.8 + p.radius && pt.y > b.y + 0.1 && pt.y < b.y + BOSS.height) {
-        p.hitIds.add(b.e as number)
         if (p.kind === 'pulse') removeProjectile(p)
+        const hp = gs.bossHp
         hurtBoss(p.damage, pt)
+        registerHit(p.hitIds, b.e as number, gs.bossHp < hp)
         if (gs.phase !== 'playing') break
       }
     }
@@ -652,11 +685,12 @@ export function bossSystem(dt: number) {
         enter('beam', BOSS.beamTime)
       } else {
         beamCharge?.update(1 - b.t / b.dur)
+        parryCue()
       }
       break
 
     case 'beam': {
-      beamDamage.update(dt, beamE !== null && beamHitsHero(beamE), BOSS.damage)
+      if (beamDamage.update(dt, beamE !== null && beamHitsHero(beamE), BOSS.damage)) { parryBeam(); break }
       if (b.t <= 0) {
         if (beamE) { removeBeamFx(beamE); beamE = null }
         backToIdle()

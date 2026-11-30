@@ -1,17 +1,21 @@
 import { AvatarShape, ColliderLayer, EasingFunction, engine, Entity, GltfContainer, MainCamera, MeshRenderer, Transform, Tween, TweenLoop, TweenSequence, VirtualCamera } from '@dcl/sdk/ecs'
 import { Color3, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { createOrb, dressBeam, removeBeamFx, removeOrb, setOrbColor } from './beamFx'
-import { BeamChargeRing, BeamDamage, createWolx, faceRot, planLeap, playWolx, ShockWaves, WOLX_CLIP } from './boss'
+import {
+  BeamChargeRing, BeamDamage, createWolx, faceRot, PARRY_REEL_SPEED, planLeap, playWolx, ShockWaves, WOLX_CLIP
+} from './boss'
 import { activateGameCamera, endPullOut, panPullOut, PULL_OUT_TIME, setWideCamera, shakeCamera, startPullOut } from './camera'
-import { BOSS, DEV_START_STAGE, LANE_Z } from './config'
+import { BOSS, DEV_START_STAGE, LANE_Z, PARRY } from './config'
+import { parryCue, parryDamage, reflectBeam } from './parry'
 import { enemies, spawnEnemy } from './enemies'
 import { applyStageEnvironment } from './environment'
 import { gs, onReset, Speaker } from './gameState'
 import { haltHero, hero, placeHero, setHeroBounds } from './hero'
-import { lyricAt } from './endingLyrics'
 import { playVideo } from './intro'
-import { chosenLang, endSong, Lang, PRINCESS_LINES, setLang } from './lang'
+import { reportFinal, reportProgress, sendEvent } from './statsClient'
+import { chosenLang, endSong, Lang, PRINCESS_LINES } from './lang'
 import { damagePlayer, resetRun } from './player'
+import { keepStatsOnNextReset, registerHit } from './runStats'
 import { endPrincessCinematic, playPrincessCinematic } from './princessCinematic'
 import { clearProjectiles, projectiles, removeProjectile, spawnPop } from './projectiles'
 import { sfx, sfxAmbience } from './sfx'
@@ -82,11 +86,41 @@ const TURN_DEADZONE = 0.6
 const TURN_RATE = 540
 const DUEL_MIN = 24
 const DUEL_MAX = 73
+// Giant shoulder circles, measured on wolx.glb in the first idle frame (held while the rings charge and leave),
+// in model units: `side` toward each shoulder, `forward` along his facing.
+const SHOULDER = {
+  side: 0.183, y: 0.686, forward: -0.004, radius: 0.032,
+  normal: { side: 0.93, y: -0.18, forward: 0.32 }
+}
+const RING_WARNING = 1.4
+const RING_RADIUS = 0.75
+const RING_HIT_RADIUS = 0.55
+// A single jump clears a ring at this height.
+const RING_FLOOR_Y = 0.75
+// Out of reach of a double jump.
+const RING_HIGH_Y = 7.5
+const RING_BOUNCE = 5
+const RING_BOUNCES = 2
+// Beyond the hero's farthest distance from the camera (13.5 m), so rings only change height where they cannot hit.
+const RING_SWEEP_HALF = 18
+// Loose rings loop: drop at one edge, low crossing, rise at the other and return out of reach. Half a period
+// apart, only one of the two is low at a time.
+const RING_CROSS = 3.2
+const RING_DROP = 0.5
+const RING_PERIOD = 2 * (RING_CROSS + RING_DROP)
+// Seconds to fly from the shoulder into the loop, and when the second ring leaves.
+const RING_OUT = 0.6
+const RING_RELEASE = 1.2
+// Rings are drawn this far in front of the lane so Wolx never hides them, projected to line up with the hero.
+const RING_PULL = 3
+// Mirrors WIDE_VIEW in camera.ts.
+const GIANT_VIEW = { minX: 29, maxX: 67, y: 10.1, z: 7.1 }
 
 const RED = Color3.create(0.94, 0.009, 0.045)
 const AMBER = Color3.create(1, 0.57, 0.16)
 const BEAM_PINK = Color3.create(1, 0.15, 0.3)
 const WAVE_PINK = Color3.create(1, 0.3, 0.9)
+const NEON_RED = Color3.create(1, 0.11, 0.2)
 /** Tracking mouth beam shared by the duel (scale 4.1) and the giant (13.6); sizes in metres. */
 type TrackingBeam = {
   wind: number; duration: number; speed: number; radius: number; damage: number
@@ -100,11 +134,145 @@ const GIANT_BEAM: TrackingBeam = {
   wind: BEAM_WARNING_DURATION, duration: GIANT_BEAM_DURATION, speed: GIANT_BEAM_SPEED, radius: GIANT_BEAM_RADIUS,
   damage: 1, thickness: 1.3, orb: 1.9, impact: 1.6, charge: AMBER, fire: RED
 }
+type Ring = {
+  root: Entity; dock: Vector3; dockRot: Quaternion
+  /** Seconds after the launch at which it leaves the shoulder and starts its loop. */
+  leave: number; offset: number; bounce: number; away: boolean
+}
+
+/** Replicas of the giant's shoulder circles: they charge in place, then loop across the frame until removed. */
+class ShoulderRings {
+  private readonly rings: Ring[]
+  private charges: BeamChargeRing[]
+  private readonly dockScale: number
+  /** Seconds since the launch; negative while charging. */
+  private age = -1
+  /** Frame edge (+1 / -1 from the camera) where the first ring starts its low crossing. */
+  private side = 1
+
+  constructor(bodyX: number, facing: number, size: number) {
+    const homeX = bodyX + facing * SHOULDER.forward * size
+    this.dockScale = SHOULDER.radius * size / RING_RADIUS
+    this.rings = [-1, 1].map((side, i) => {
+      const normal = Vector3.create(facing * SHOULDER.normal.forward, SHOULDER.normal.y, side * SHOULDER.normal.side)
+      const centre = at(homeX, SHOULDER.y * size, LANE_Z + side * SHOULDER.side * size)
+      const dock = Vector3.add(centre, Vector3.scale(normal, 0.15))
+      const dockRot = Quaternion.fromToRotation(Vector3.create(0, 0, -1), Vector3.normalize(normal))
+      const root = engine.addEntity()
+      Transform.create(root, { position: dock, rotation: dockRot, scale: this.uniform(this.dockScale) })
+      ringLayer(root, 'shock_ring', 2.05, 0, 0.35, 1.2)
+      ringLayer(root, 'beam_ring', 1.83, -0.02, 1, 2.4)
+      Tween.setRotateContinuous(ringLayer(root, 'fractured-ring', 2.1, -0.04, 1, 2.6), Quaternion.fromEulerDegrees(0, 0, 1), 540)
+      Tween.setRotateContinuous(ringLayer(root, 'fractured-ring', 1.35, -0.06, 0.8, 2), Quaternion.fromEulerDegrees(0, 0, -1), 360)
+      // The first one rolls along the floor; the second crosses bouncing, from the opposite edge.
+      return {
+        root, dock, dockRot, away: false,
+        leave: i * RING_RELEASE, offset: RING_OUT + i * RING_PERIOD / 2, bounce: i * RING_BOUNCE
+      }
+    })
+    this.charges = this.rings.map((ring) => new BeamChargeRing(ring.dock, 1.7, NEON_RED))
+  }
+
+  get loose() {
+    return this.age >= 0
+  }
+
+  /** Charge warning before the launch; other attacks' warnings leave loose rings alone. */
+  warn(progress: number) {
+    if (this.loose) return
+    for (const charge of this.charges) charge.update(progress)
+    for (const ring of this.rings) this.throb(ring, progress)
+  }
+
+  /** `side` is where the hero stands (+1 / -1 from Wolx): the roller starts from that edge of the frame. */
+  launch(side: number) {
+    this.removeCharges()
+    this.side = side
+    this.age = 0
+  }
+
+  /** Advances the loose rings; returns whether either one touches the hero's body. */
+  fly(dt: number, camX: number, touches: (x: number, y: number) => boolean) {
+    if (!this.loose) return false
+    this.age += dt
+    let touching = false
+    this.rings.forEach((ring, i) => {
+      if (this.age < ring.leave) {
+        this.throb(ring, this.age / ring.leave)
+        return
+      }
+      if (!ring.away) {
+        ring.away = true
+        sfx(i === 0 ? 'boss_dash' : 'boss_swing')
+      }
+      const { x, y } = this.lanePoint(ring, i === 0 ? this.side : -this.side, camX)
+      const docked = 1 - smooth((this.age - ring.leave) / RING_OUT)
+      // Scaling about the camera position keeps the ring over the same screen point as the lane position.
+      const eye = at(camX, GIANT_VIEW.y, GIANT_VIEW.z)
+      const depth = (LANE_Z - RING_PULL - GIANT_VIEW.z) / (LANE_Z - GIANT_VIEW.z)
+      const seen = Vector3.lerp(eye, at(x, y), depth)
+      const transform = Transform.getMutable(ring.root)
+      transform.position = Vector3.lerp(seen, ring.dock, docked)
+      transform.rotation = Quaternion.slerp(Quaternion.Identity(), ring.dockRot, docked)
+      transform.scale = this.uniform(depth + (this.dockScale - depth) * docked)
+      touching = (docked === 0 && touches(x, y)) || touching
+    })
+    return touching
+  }
+
+  remove() {
+    this.removeCharges()
+    for (const ring of this.rings) engine.removeEntityWithChildren(ring.root)
+  }
+
+  /** Loop position on the lane; edges follow the camera so every crossing spans the whole frame. */
+  private lanePoint(ring: Ring, side: number, camX: number) {
+    const from = camX + side * RING_SWEEP_HALF
+    const to = camX - side * RING_SWEEP_HALF
+    const t = (this.age - ring.offset + RING_PERIOD) % RING_PERIOD
+    const lift = RING_HIGH_Y - RING_FLOOR_Y
+    if (t < RING_DROP) return { x: from, y: RING_HIGH_Y - lift * smooth(t / RING_DROP) }
+    const cross = (t - RING_DROP) / RING_CROSS
+    if (cross < 1) {
+      const hop = ring.bounce * Math.abs(Math.sin(Math.PI * RING_BOUNCES * cross))
+      return { x: from + (to - from) * cross, y: RING_FLOOR_Y + hop }
+    }
+    const rise = t - RING_DROP - RING_CROSS
+    if (rise < RING_DROP) return { x: to, y: RING_FLOOR_Y + lift * smooth(rise / RING_DROP) }
+    return { x: to + (from - to) * (rise - RING_DROP) / RING_CROSS, y: RING_HIGH_Y }
+  }
+
+  /** Docked warning: the ring swells and blinks faster as `progress` nears the release. */
+  private throb(ring: Ring, progress: number) {
+    const swell = 0.35 * Math.abs(Math.sin(progress * progress * 22))
+    Transform.getMutable(ring.root).scale = this.uniform(this.dockScale * (1 + swell))
+  }
+
+  private uniform(s: number) {
+    return Vector3.create(s, s, s)
+  }
+
+  private removeCharges() {
+    for (const charge of this.charges) charge.remove()
+    this.charges = []
+  }
+}
+
+/** One textured plane of a shoulder ring; `size` in metres makes its circle about RING_RADIUS at scale 1. */
+function ringLayer(parent: Entity, texture: string, size: number, z: number, alpha: number, glow: number) {
+  const layer = engine.addEntity()
+  Transform.create(layer, { parent, position: Vector3.create(0, 0, z), scale: Vector3.create(size, size, 1) })
+  MeshRenderer.setPlane(layer)
+  setFxMaterial(layer, texture, NEON_RED, alpha, glow)
+  return layer
+}
+
 const scenery: Entity[] = []
 let wolx: Entity | undefined
 let princess: Entity | undefined
 let beamGlow: Entity | undefined
 let beamCharge: BeamChargeRing | undefined
+let shoulderRings: ShoulderRings | undefined
 const beamDamage = new BeamDamage()
 let ray: Entity | undefined
 let impact: Entity | undefined
@@ -121,6 +289,8 @@ let leapFrom = 0
 let leapTo = 0
 let leapH = 0
 let attackIndex = 0
+/** Lives when the attack cycle started: losing one during the giant fight restarts it. */
+let cycleLives = 0
 let walking = false
 let face = -1
 let yaw = 0
@@ -187,10 +357,18 @@ function clearAttackFx() {
   removeBeamFx(ray)
   removeBeamFx(impact)
   beamGlow = ray = impact = undefined
+  // Loose rings outlive attacks: only clearRings() takes them away.
+  if (!shoulderRings?.loose) clearRings()
+}
+
+function clearRings() {
+  shoulderRings?.remove()
+  shoulderRings = undefined
 }
 
 function clearScenery() {
   endPrincessCinematic()
+  clearRings()
   clearAttackFx()
   waves.clear()
   for (const e of scenery) engine.removeEntity(e)
@@ -226,6 +404,7 @@ function openStage(stage: 'rift' | 'interior', x: number, min: number, max: numb
 
 export function enterRift(withCinematic = true) {
   checkpoint = 'rift'
+  reportProgress(2, 'rift')
   openStage('rift', 17, 14, 73, false)
   wolx = createWolx(at(WOLX_X, 0), DUEL_SCALE)
   scenery.push(wolx)
@@ -241,21 +420,38 @@ function startFight(giant: boolean) {
   if (wolx === undefined) return
   gs.phase = 'playing'
   gs.bossActive = true
-  gs.bossMaxHp = gs.bossHp = giant ? 48 : 18
+  gs.bossMaxHp = gs.bossHp = giant ? 62 : 18
   gs.objective = ''
   beat = giant ? 'giant' : 'duel'
-  attack = 'rest'
-  attackIndex = 0
-  walking = false
   face = -1
   yaw = faceYaw(face)
   Transform.getMutable(wolx).rotation = Quaternion.fromEulerDegrees(0, yaw, 0)
+  startCycle()
+}
+
+function startCycle() {
+  if (wolx === undefined) return
+  attack = 'rest'
+  attackIndex = 0
+  cycleLives = gs.lives
+  walking = false
   timer = 1.7
   playWolx(wolx, WOLX_CLIP.idle)
 }
 
+/** The hero lost a life against the giant: the attack is cleared and the phase opens again. Loose rings keep
+ * spinning until Wolx falls, so the cycle skips the opening's 'rings' instead of launching a second pair. */
+function restartGiantCycle() {
+  if (wolx === undefined) return
+  clearAttackFx()
+  Transform.getMutable(wolx).position.y = FLOOR
+  startCycle()
+  if (shoulderRings?.loose) attackIndex = GIANT_OPENING.length
+}
+
 function startGiant() {
   checkpoint = 'giant'
+  reportProgress(3, 'giant')
   sfx('boss_roar')
   sfxAmbience('throne')
   startFight(true)
@@ -368,12 +564,16 @@ function turnWolx(dt: number) {
   Transform.getMutable(wolx).rotation = Quaternion.fromEulerDegrees(0, yaw, 0)
 }
 
-type AttackKind = 'leap' | 'beam' | 'giantBeam' | 'quake'
+type AttackKind = 'leap' | 'beam' | 'giantBeam' | 'quake' | 'rings'
 
-/** Duel alternates leap and beam; the giant alternates beam and an in-place hop (quake). */
+const GIANT_OPENING: AttackKind[] = ['giantBeam', 'rings']
+// The rings stay loose after the opening, so only beam and in-place hop (quake) alternate.
+const GIANT_LOOP: AttackKind[] = ['giantBeam', 'quake']
+
+/** Duel alternates leap and beam; the giant opens with beam and shoulder rings, then repeats beam and quake. */
 function attackKind(giant: boolean): AttackKind {
-  const even = attackIndex % 2 === 0
-  return giant ? (even ? 'giantBeam' : 'quake') : (even ? 'leap' : 'beam')
+  if (giant) return GIANT_OPENING[attackIndex] ?? GIANT_LOOP[attackIndex % GIANT_LOOP.length]
+  return attackIndex % 2 === 0 ? 'leap' : 'beam'
 }
 
 function damageWolx(giant: boolean) {
@@ -390,43 +590,65 @@ function damageWolx(giant: boolean) {
     if (Math.abs(pos.x - (giant ? WOLX_X - 0.6 : bodyX)) > p.radius + (giant ? 2.9 : 1.05)) continue
     if (y < 0.25 || y > (giant ? 12.5 : 3.9)) continue
     const legs = giant && y < 4.6
-    p.hitIds.add(wolx)
+    registerHit(p.hitIds, wolx, !beamActive)
     if (p.kind === 'pulse') removeProjectile(p)
     if (beamActive) continue
     gs.bossHp = Math.max(0, gs.bossHp - p.damage * (legs ? 2 : 1))
     spawnPop(pos.x, y, legs ? AMBER : RED, legs ? 0.9 : 0.65)
     sfx('boss_hit')
     if (gs.bossHp > 0) continue
-    gs.bossActive = false
-    gs.phase = 'cutscene'
-    gs.objective = ''
-    haltHero()
-    clearAttackFx()
-    waves.clear()
-    clearProjectiles()
-    if (giant) {
-      say('', 0)
-      playWolx(wolx, WOLX_CLIP.hitHead, 0.8)
-      sfx('boss_defeat')
-      beat = 'fallen'
-      fallStart = Transform.get(wolx).rotation
-      landed = false
-      timer = FALL_TIME + 0.6
-      gs.camFocusX = (WOLX_X + MOUTH_X) / 2
-    } else {
-      startGrowth()
-    }
+    defeatWolx(giant)
     break
   }
 }
 
+function defeatWolx(giant: boolean) {
+  if (wolx === undefined) return
+  gs.bossActive = false
+  gs.phase = 'cutscene'
+  gs.objective = ''
+  haltHero()
+  clearAttackFx()
+  waves.clear()
+  clearProjectiles()
+  if (giant) {
+    say('', 0)
+    playWolx(wolx, WOLX_CLIP.hitHead, 0.8)
+    sfx('boss_defeat')
+    beat = 'fallen'
+    fallStart = Transform.get(wolx).rotation
+    landed = false
+    timer = FALL_TIME + 0.6
+    gs.camFocusX = (WOLX_X + MOUTH_X) / 2
+  } else {
+    startGrowth()
+  }
+}
+
+/** Reflected mouth beam: heavy damage, and Wolx reels until the recovery ends. */
+function parryBeam(giant: boolean) {
+  if (wolx === undefined || beamGlow === undefined) return
+  const mouth = { ...Transform.get(beamGlow).position }
+  const thickness = (giant ? GIANT_BEAM : DUEL_BEAM).thickness
+  clearAttackFx()
+  walking = false
+  attack = 'recover'
+  timer = PARRY.stagger
+  playWolx(wolx, WOLX_CLIP.hitHead, PARRY_REEL_SPEED)
+  gs.bossHp = Math.max(0, gs.bossHp - parryDamage())
+  if (gs.bossHp <= 0) defeatWolx(giant)
+  reflectBeam(wolx, hero.x, hero.y, mouth, thickness * 2)
+}
+
 function fight(giant: boolean, dt: number) {
   if (wolx === undefined || gs.phase !== 'playing') return
+  if (giant && gs.lives < cycleLives) restartGiantCycle()
   const body = Transform.getMutable(wolx)
   gs.camFocusX = (hero.x + wolxX()) / 2
   waves.update(dt, DUEL_MIN, DUEL_MAX)
   damageWolx(giant)
   if (gs.phase !== 'playing') return
+  if (shoulderRings?.fly(dt, giantCameraX(), ringTouchesHero)) damagePlayer(1)
 
   const kind = attackKind(giant)
   if (attack === 'rest') {
@@ -461,6 +683,8 @@ function fight(giant: boolean, dt: number) {
   if (attack === 'warning') {
     if (timer > 0) {
       beamCharge?.update(1 - timer / phaseTime)
+      if (beamCharge) parryCue()
+      shoulderRings?.warn(1 - timer / phaseTime)
       if (kind === 'quake') hopWarning(body, dt)
       return
     }
@@ -499,7 +723,10 @@ function fight(giant: boolean, dt: number) {
         if (impact !== undefined) Transform.getMutable(impact).position = at(endX, Math.max(endY, spec.impact * 0.45))
         const touching = Math.hypot(hero.x - endX, hero.y - endY) < spec.radius ||
           beamTouchesHero(spec, mouth.x, mouth.y - FLOOR)
-        beamDamage.update(dt, touching, spec.damage)
+        if (beamDamage.update(dt, touching, spec.damage)) {
+          parryBeam(kind === 'giantBeam')
+          return
+        }
       }
       break
     case 'quake':
@@ -509,7 +736,7 @@ function fight(giant: boolean, dt: number) {
       }
       break
   }
-  if (timer <= 0) endAttack(kind === 'quake' ? 2.3 : 1.45)
+  if (timer <= 0) endAttack(kind === 'quake' || kind === 'rings' ? 2.3 : 1.45)
 }
 
 function startAttack(kind: AttackKind, body: ReturnType<typeof Transform.getMutable>) {
@@ -536,6 +763,12 @@ function startAttack(kind: AttackKind, body: ReturnType<typeof Transform.getMuta
     sfx('boss_beam_wind')
     // Speed 0 freezes angry2 on its first frame, where the mouth offset above holds.
     playWolx(wolx, WOLX_CLIP.angry2, 0)
+  } else if (kind === 'rings') {
+    shoulderRings = new ShoulderRings(body.position.x, face, body.scale.x)
+    timer = RING_WARNING
+    sfx('boss_beam_wind')
+    // Speed 0 holds the first idle frame, where the shoulder circles were measured.
+    playWolx(wolx, WOLX_CLIP.idle, 0)
   } else {
     timer = QUAKE_WARNING
     sfx('boss_beam_wind')
@@ -576,23 +809,40 @@ function approach(from: number, to: number, maxStep: number) {
   return from + Math.max(-maxStep, Math.min(maxStep, to - from))
 }
 
+/** Where the side camera sits during the giant fight, following the focus set in fight(). */
+function giantCameraX() {
+  return Math.max(GIANT_VIEW.minX, Math.min(GIANT_VIEW.maxX, (hero.x + wolxX()) / 2))
+}
+
+function heroTop() {
+  return hero.y + (gs.crouching ? 0.9 : 1.7)
+}
+
+/** Distance from a lane point to the hero's vertical body line. */
+function distanceToHero(x: number, y: number) {
+  return Math.hypot(x - hero.x, y - Math.max(hero.y, Math.min(heroTop(), y)))
+}
+
+function ringTouchesHero(x: number, y: number) {
+  return distanceToHero(x, y) < RING_HIT_RADIUS + HERO_HALF_WIDTH
+}
+
 /** Whether the mouth → tip segment touches the hero's body; lane plane, heights relative to FLOOR. */
 function beamTouchesHero(spec: TrackingBeam, mouthX: number, mouthY: number) {
   const bottom = hero.y
-  const top = bottom + (gs.crouching ? 0.9 : 1.7)
+  const top = heroTop()
   const dx = endX - mouthX
   const dy = endY - mouthY
   const k = (hero.x - mouthX) / dx
   const crossY = mouthY + dy * k
   if (k >= 0 && k <= 1 && crossY >= bottom && crossY <= top) return true
   // Without a crossing, the shortest distance between both segments starts at one of their four ends.
-  const toBody = (x: number, y: number) => Math.hypot(x - hero.x, y - Math.max(bottom, Math.min(top, y)))
   const toBeam = (y: number) => {
     const along = ((hero.x - mouthX) * dx + (y - mouthY) * dy) / (dx * dx + dy * dy)
     const s = Math.max(0, Math.min(1, along))
     return Math.hypot(mouthX + dx * s - hero.x, mouthY + dy * s - y)
   }
-  return Math.min(toBody(mouthX, mouthY), toBody(endX, endY), toBeam(bottom), toBeam(top)) <
+  return Math.min(distanceToHero(mouthX, mouthY), distanceToHero(endX, endY), toBeam(bottom), toBeam(top)) <
     spec.thickness / 2 + HERO_HALF_WIDTH
 }
 
@@ -646,6 +896,10 @@ function strikeStart(kind: AttackKind, body: ReturnType<typeof Transform.getMuta
     impact = createHeadFlash(at(targetX, targetY), spec.impact, spec.fire)
     timer = spec.duration
     sfx('boss_beam')
+  } else if (kind === 'rings') {
+    shoulderRings?.launch(hero.x < body.position.x ? -1 : 1)
+    // Wolx holds the measured pose until the second ring has left its shoulder.
+    timer = RING_RELEASE
   } else if (kind === 'quake') {
     body.position.y = FLOOR
     timer = QUAKE_DURATION
@@ -687,6 +941,7 @@ function endAttack(rest: number) {
 
 function enterInterior() {
   checkpoint = 'interior'
+  reportProgress(4, 'interior')
   openStage('interior', 16, 14, 35, false)
   princess = spawnPrincess(18, LANE_Z + 1.2, 90)
   beat = 'inside'
@@ -738,6 +993,7 @@ function interior() {
     gs.objective = 'Strike the heart'
     heart = model('heart', HEART_X, 2)
     beat = 'heart'
+    reportProgress(5, 'heart')
   }
 }
 
@@ -767,17 +1023,18 @@ function guardHeart() {
     if (p.owner !== 'player') continue
     const pos = Transform.get(p.entity).position
     if (Math.abs(pos.x - HEART_X) > 0.95 + p.radius || Math.abs(pos.y - FLOOR - floating) > 0.9 + p.radius) continue
+    registerHit(p.hitIds, heart)
     clearProjectiles()
     haltHero()
     gs.phase = 'cutscene'
     gs.camFocusX = (hero.x + HEART_X) / 2
     gs.objective = ''
     beat = 'dialogue'
-    timer = 3.6
+    timer = 5.5
     say(PRINCESS_LINES[lang()].heart, timer, 'princess')
     sfxAmbience('none')
     approachHeart()
-    zoomToPrincess()
+    showCloseUp(CLOSE_UP.zoomTime)
     break
   }
 }
@@ -799,44 +1056,44 @@ function closeUpEye() {
   return at(HEART_PRINCESS_X, CLOSE_UP.height, HEART_PRINCESS_Z - CLOSE_UP.distance)
 }
 
-/** Blends from the game camera to the close-up, which stays active under the ending's fade-in. */
-function zoomToPrincess() {
+/** Moves from the game camera to the close-up (`blend` 0 cuts), which stays active under the ending's fade-in. */
+function showCloseUp(blend: number) {
   const camera = engine.addEntity()
   scenery.push(camera)
   Transform.create(camera, { position: closeUpEye() })
   VirtualCamera.create(camera, {
-    defaultTransition: { transitionMode: VirtualCamera.Transition.Time(CLOSE_UP.zoomTime) },
+    defaultTransition: { transitionMode: VirtualCamera.Transition.Time(blend) },
     fov: CLOSE_UP.fov
   })
   MainCamera.createOrReplace(engine.CameraEntity, { virtualCameraEntity: camera })
 }
 
-/** Selector shown when the giant lands: sets the dialogue/video language and resumes the cutscene. */
-export function chooseLang(choice: Lang) {
-  if (gs.phase !== 'langChoice') return
-  setLang(choice)
-  gs.phase = 'cutscene'
-  dialogueLine = 0
-  timer = BRIEF_LINE_TIME
-  say(PRINCESS_LINES[choice].fallen[0], timer, 'princess')
-}
-
 function watchEnding() {
   gs.phase = 'ending'
+  reportProgress(6, 'ending')
   const songLang = lang()
   const clip = endSong(songLang)
   const fadeIn = { seconds: ENDING_FADE, eye: closeUpEye(), fov: CLOSE_UP.fov }
   const video = { src: clip.video, duration: clip.duration, volume: 1, skippable: false, fadeIn, overlay: HEART_OVERLAY }
-  const onTime = (t: number) => { gs.lyric = lyricAt(songLang, t) }
-  playVideo({ ...video, onTime }, () => {
-    gs.lyric = ''
+  // Lyrics are burned into each language's video.
+  playVideo(video, (complete) => {
     activateGameCamera()
     gs.phase = 'victory'
+    sendEvent('video_end', { complete, lang: songLang })
+    reportFinal()
   })
+}
+
+/** Plays the ending video again from the final screen: no push-in on the princess, only the video's fade-in. */
+export function replayEnding() {
+  if (gs.phase !== 'victory') return
+  showCloseUp(0)
+  watchEnding()
 }
 
 export function retryCheckpoint() {
   const restart = checkpoint
+  keepStatsOnNextReset() // continuar no es partida nueva: tiempo, combo, disparos, monedas y kills siguen
   resetRun()
   if (restart === 'rift') enterRift(false)
   if (restart === 'giant') retryGiant()
@@ -855,8 +1112,7 @@ export function campaignSystem(dt: number) {
     beamCharge.remove()
     beamCharge = undefined
   }
-  if (gs.stage === 'castle' || gs.phase === 'dead' || gs.phase === 'ending' ||
-      gs.phase === 'langChoice' || gs.phase === 'victory') return
+  if (gs.stage === 'castle' || gs.phase === 'dead' || gs.phase === 'ending' || gs.phase === 'victory') return
   clock += dt
   timer -= dt
   if (gs.subtitleT > 0 && (gs.subtitleT -= dt) <= 0) { gs.subtitle = ''; gs.subtitleSpeaker = '' }
@@ -882,6 +1138,8 @@ export function campaignSystem(dt: number) {
       fight(true, dt)
       break
     case 'fallen':
+      // The loose rings keep spinning, harmless, while Wolx topples; they go when he hits the floor.
+      shoulderRings?.fly(dt, giantCameraX(), ringTouchesHero)
       if (mouthArrow !== undefined) Transform.getMutable(mouthArrow).position.y = FLOOR + 3 + Math.sin(clock * 5) * 0.3
       if (gs.phase === 'cutscene' && wolx !== undefined) {
         const k = Math.min(1, (FALL_TIME + 0.6 - timer) / FALL_TIME)
@@ -890,12 +1148,15 @@ export function campaignSystem(dt: number) {
         body.position.y = FLOOR + FALL_LIFT * k
         if (k === 1 && !landed) {
           landed = true
+          clearRings()
           shakeCamera()
           sfx('boss_wall')
         }
         if (timer <= 0) {
           beat = 'briefing'
-          gs.phase = 'langChoice'
+          dialogueLine = 0
+          timer = BRIEF_LINE_TIME
+          say(PRINCESS_LINES[lang()].fallen[0], timer, 'princess')
         }
       }
       else if (gs.phase === 'playing' && Math.abs(hero.x - MOUTH_X) < 0.9 && hero.y < 1.3) enterInterior()

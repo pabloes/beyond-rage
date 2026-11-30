@@ -1,0 +1,3 @@
+.tmp-data/
+# root .gitignore ignores *.js (scene build output); this service's source must be tracked
+!server.js

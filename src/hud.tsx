@@ -2,18 +2,23 @@ import ReactEcs, { ReactEcsRenderer, UiEntity, UiTransformProps } from '@dcl/sdk
 import { Color4 } from '@dcl/sdk/math'
 import { engine, UiCanvasInformation } from '@dcl/sdk/ecs'
 import { getPlayer } from '@dcl/sdk/players'
+import { isMobile } from '@dcl/sdk/platform'
 import { openExternalUrl } from '~system/RestrictedActions'
 import { gs, Speaker } from './gameState'
 import { BUILD_VERSION, BUILD_TIME } from './version'
 import { sfx } from './sfx'
-import { chosenLang } from './lang'
-import { chooseLang, retryCheckpoint } from './campaign'
+import { chosenLang, Lang, REPLAY_ENDING_LABEL } from './lang'
+import { replayEnding } from './campaign'
+import { continueInputSystem, continueScreen } from './continueScreen'
 import { introUi } from './introMap'
 import { controlsScreen } from './controlsScreen'
 import { hudTopPanel, screenWidth } from './hudTopPanel'
 import { measureNeonText, NeonColor, neonLineHeight, NeonText } from './neonText'
 import { offscreenArrow } from './offscreenArrow'
 import { helpBubble } from './helpBubble'
+import { heroBuffs } from './hero'
+import { BUFFS, BuffKind } from './config'
+import { comboBadge, runStatsPanel } from './runStatsUi'
 
 /** Escala única de textos y layout del HUD (AR-96): ajustar aquí. */
 const UI_SCALE = 3
@@ -96,6 +101,37 @@ function neonButton(value: string, size: number, selected: boolean, onMouseDown:
   )
 }
 
+const BUFF_LABELS: Record<BuffKind, { name: string; color: NeonColor; bar: Color4 }> = {
+  shield: { name: 'SHIELD', color: 'cyan', bar: rgba(0.35, 0.9, 1, 1) },
+  triple: { name: 'TRIPLE PULSE', color: 'magenta', bar: rgba(1, 0.3, 1, 1) }
+}
+
+/** Power-ups activos con su tiempo restante (AR-185) y combo (AR-187), arriba a la derecha: libre del panel y de los botones táctiles. */
+function buffPanel() {
+  const active = (Object.keys(BUFF_LABELS) as BuffKind[]).filter((kind) => heroBuffs[kind] > 0)
+  return (
+    <UiEntity uiTransform={{ positionType: 'absolute', position: { top: 64, right: 32 }, width: 290, flexDirection: 'column' }}>
+      {active.map((kind) => {
+        const { name, color, bar } = BUFF_LABELS[kind]
+        // Como mucho 3 fichas con la del combo (64 + 2 × 83 + 79): acaban sobre el botón FIRE del lienzo móvil (y = 316)
+        return (
+          <UiEntity key={kind} uiTransform={{ width: 290, height: 79, flexShrink: 0, flexDirection: 'row', alignItems: 'center', padding: { left: 18, right: 18 }, margin: { bottom: 4 } }}
+            uiBackground={{ textureMode: 'stretch', texture: { src: 'assets/images/pickups/buff-frame.png' } }}>
+            <UiEntity uiTransform={{ width: 52, height: 52, flexShrink: 0, margin: { right: 10 } }}
+              uiBackground={{ textureMode: 'stretch', texture: { src: `assets/images/pickups/${kind}.png` } }} />
+            <UiEntity uiTransform={{ width: 192, flexShrink: 0, flexDirection: 'column' }}>
+              <NeonText value={`${name} ${Math.ceil(heroBuffs[kind])}S`} size={18} color={color} />
+              <UiEntity uiTransform={{ width: 192 * Math.min(1, heroBuffs[kind] / BUFFS[kind].duration), height: 8, flexShrink: 0, margin: { top: 4 } }}
+                uiBackground={{ color: bar }} />
+            </UiEntity>
+          </UiEntity>
+        )
+      })}
+      {comboBadge()}
+    </UiEntity>
+  )
+}
+
 /** Rótulos y fundidos de la cinemática de apertura (estado en introMap.ts). */
 function introOverlay() {
   const u = introUi
@@ -125,7 +161,8 @@ function introOverlay() {
 
 const GOLD = rgba(1, 0.82, 0.48, 1)
 const VICTORY_ART_ASPECT = 16 / 9 // assets/images/ending/victory_story.jpg (1600x900)
-let victoryHover = false
+/** Rótulo del botón de la pantalla final bajo el puntero. */
+let victoryHover = ''
 
 /** UVs (BL, TL, TR, BR) que recortan la ilustración centrada para cubrir el lienzo sin deformarla. */
 function coverUvs(): number[] {
@@ -139,11 +176,37 @@ function coverUvs(): number[] {
   return [m, 0, m, 1, 1 - m, 1, 1 - m, 0]
 }
 
+/** Textos del HUD que siguen el idioma elegido al arrancar. */
+const COPY = {
+  es: {
+    farewell: 'Wolx ya no espera solo.', playAgain: 'VOLVER AL INICIO',
+    time: 'TIEMPO', maxCombo: 'COMBO MÁXIMO', accuracy: 'PRECISIÓN',
+    gauntlets: 'GUANTELETES GALÁCTICOS', onSale: 'A LA VENTA EN EL MARKETPLACE', getThem: 'CONSEGUIR'
+  },
+  en: {
+    farewell: 'Wolx doesn’t have to wait alone anymore.', playAgain: 'PLAY AGAIN',
+    time: 'TIME', maxCombo: 'MAX COMBO', accuracy: 'ACCURACY',
+    gauntlets: 'GALACTIC GAUNTLETS', onSale: 'ON SALE AT THE MARKETPLACE', getThem: 'GET THEM'
+  },
+  pl: {
+    farewell: 'Wolx nie musi już czekać sam.', playAgain: 'ZAGRAJ PONOWNIE',
+    // la fuente no tiene Ś ni Ć: se evita «CELNOŚĆ»
+    time: 'CZAS', maxCombo: 'MAKS. COMBO', accuracy: 'TRAFIENIA',
+    gauntlets: 'GALAKTYCZNE RĘKAWICE', onSale: 'DOSTĘPNE NA MARKETPLACE', getThem: 'ZDOBĄDŹ'
+  },
+  pt: {
+    farewell: 'Wolx não precisa mais esperar sozinho.', playAgain: 'JOGAR DE NOVO',
+    time: 'TEMPO', maxCombo: 'COMBO MÁXIMO', accuracy: 'PRECISÃO',
+    gauntlets: 'MANOPLAS GALÁCTICAS', onSale: 'À VENDA NO MARKETPLACE', getThem: 'CONSEGUIR'
+  }
+} satisfies Record<Lang, Record<string, string>>
+type Copy = (typeof COPY)[Lang]
+
 const GAUNTLETS_SHOP_URL = 'https://decentraland.org/marketplace/contracts/0x75e8860281572b0f401c8821140123874d37ccbf/items/0'
 let gauntletsHover = false
 
 /** Anuncio de los guanteletes a la derecha de la pantalla final (AR-175), por encima de la insignia. */
-function gauntletsAd(spanish: boolean) {
+function gauntletsAd(copy: Copy) {
   // s(145) reserva la mitad del rótulo central más ancho (la frase en inglés); si no cabe, todo encoge.
   const width = Math.min(s(110), Math.floor(screenWidth() / 2 - s(145) - 16))
   const px = (n: number) => Math.round((s(n) * width) / s(110))
@@ -157,19 +220,46 @@ function gauntletsAd(spanish: boolean) {
       onMouseDown={() => { gauntletsHover = false; sfx('click'); void openExternalUrl({ url: GAUNTLETS_SHOP_URL }) }}>
       <UiEntity uiTransform={{ width: inner, height: inner / 2, flexShrink: 0 }}
         uiBackground={{ textureMode: 'stretch', texture: { src: 'assets/images/fx/fist_cannon_R.png' } }} />
-      <NeonText value={spanish ? 'GUANTELETES GALÁCTICOS' : 'GALACTIC GAUNTLETS'} size={px(11)} color="gold" align="center" wrap maxWidth={inner}
+      <NeonText value={copy.gauntlets} size={px(11)} color="gold" align="center" wrap maxWidth={inner}
         uiTransform={{ flexShrink: 0, margin: { top: px(2) } }} />
-      <NeonText value={spanish ? 'A LA VENTA EN EL MARKETPLACE' : 'ON SALE AT THE MARKETPLACE'} size={px(8)} align="center" wrap maxWidth={inner}
+      <NeonText value={copy.onSale} size={px(8)} align="center" wrap maxWidth={inner}
         uiTransform={{ flexShrink: 0, margin: { top: px(4) } }} />
       <UiEntity uiTransform={{ width: '100%', height: px(20), flexShrink: 0, margin: { top: px(5) }, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderRadius: px(6), borderColor: GOLD }}>
-        <NeonText value={spanish ? 'CONSEGUIR' : 'GET THEM'} size={px(12)} color={gauntletsHover ? 'white' : 'gold'} />
+        <NeonText value={copy.getThem} size={px(12)} color={gauntletsHover ? 'white' : 'gold'} />
       </UiEntity>
     </UiEntity>
   )
 }
 
+/** Botón de la pantalla final. La insignia de la esquina está a su altura: en pantallas estrechas encogen. */
+function victoryButton(label: string, onClick: () => void, icon?: string) {
+  const width = Math.min(s(130), Math.floor(screenWidth() / 2) - s(96) - 16 - s(4))
+  const px = (n: number) => (s(n) * width) / s(130)
+  const iconSize = icon ? Math.round(px(20)) : 0
+  const iconGap = icon ? Math.round(px(4)) : 0
+  // el rótulo encoge si no cabe junto al icono (polaco)
+  const textRoom = width - px(8) - iconSize - iconGap
+  const size = Math.floor(px(12) * Math.min(1, textRoom / measureNeonText(label, px(12))))
+  const hover = victoryHover === label
+  return (
+    <UiEntity
+      uiTransform={{ width, height: s(28), flexShrink: 0, margin: { left: s(2), right: s(2) }, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderRadius: s(8), borderColor: GOLD }}
+      uiBackground={{ color: hover ? rgba(0.55, 0.36, 0.1, 0.95) : rgba(0.06, 0.03, 0.02, 0.72) }}
+      onMouseEnter={() => { victoryHover = label }}
+      onMouseLeave={() => { if (victoryHover === label) victoryHover = '' }}
+      onMouseDown={() => { victoryHover = ''; sfx('click'); onClick() }}>
+      {icon && (
+        <UiEntity uiTransform={{ width: iconSize, height: iconSize, flexShrink: 0, margin: { right: iconGap } }}
+          uiBackground={{ textureMode: 'stretch', texture: { src: icon } }} />
+      )}
+      <NeonText value={label} size={size} color={hover ? 'white' : 'gold'} />
+    </UiEntity>
+  )
+}
+
 /** Pantalla final (AR-100): ilustración a pantalla completa y rótulos sobre un degradado en el tercio inferior. */
-function victoryScreen(spanish: boolean, playAgain: () => void) {
+function victoryScreen(lang: Lang, playAgain: () => void) {
+  const copy = COPY[lang]
   // Degradado por bandas: UiBackground no tiene gradiente.
   const veil = [0.18, 0.36, 0.55, 0.72, 0.82]
   return (
@@ -179,43 +269,28 @@ function victoryScreen(spanish: boolean, playAgain: () => void) {
       <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: 0, left: 0 }, width: '100%', height: '46%', flexDirection: 'column' }}>
         {veil.map((a) => <UiEntity uiTransform={{ width: '100%', flexGrow: 1 }} uiBackground={{ color: rgba(0.02, 0.01, 0.03, a) }} />)}
       </UiEntity>
-      <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: s(10), left: 0 }, width: '100%', flexDirection: 'column', alignItems: 'center' }}>
-        {textRow('BEYOND RAGE', s(34), s(40), 'gold')}
-        {textRow(spanish ? 'Wolx ya no espera solo.' : 'Wolx doesn’t have to wait alone anymore.', s(15), s(30))}
-        <UiEntity uiTransform={{ width: s(180), height: 2, flexShrink: 0, margin: { top: s(5), bottom: s(5) } }}
-          uiBackground={{ color: rgba(1, 0.82, 0.48, 0.55) }} />
-        {textRow('GAME OVER 2026 · DECENTRALAND', s(10), s(14), 'white', { opacity: 0.5 })}
-        <UiEntity
-          uiTransform={{ width: s(200), height: s(28), flexShrink: 0, margin: { top: s(8) }, justifyContent: 'center', alignItems: 'center', borderWidth: 2, borderRadius: s(8), borderColor: GOLD }}
-          uiBackground={{ color: victoryHover ? rgba(0.55, 0.36, 0.1, 0.95) : rgba(0.06, 0.03, 0.02, 0.72) }}
-          onMouseEnter={() => { victoryHover = true }}
-          onMouseLeave={() => { victoryHover = false }}
-          onMouseDown={() => { victoryHover = false; sfx('click'); playAgain() }}>
-          <NeonText value={spanish ? 'VOLVER AL INICIO' : 'PLAY AGAIN'} size={s(16)} color={victoryHover ? 'white' : 'gold'} />
+      <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: s(6), left: 0 }, width: '100%', flexDirection: 'column', alignItems: 'center' }}>
+        {textRow('BEYOND RAGE', s(34), s(32), 'gold')}
+        {textRow(copy.farewell, s(15), s(22))}
+        {runStatsPanel(copy, s)}
+        {textRow('GAME OVER 2026 · DECENTRALAND', s(10), s(12), 'white', { opacity: 0.5 })}
+        <UiEntity uiTransform={{ height: s(28), flexShrink: 0, flexDirection: 'row', margin: { top: s(4) } }}>
+          {victoryButton(copy.playAgain, playAgain)}
+          {victoryButton(REPLAY_ENDING_LABEL[lang], replayEnding, 'assets/images/ui/replay-video-icon.png')}
         </UiEntity>
       </UiEntity>
-      {gauntletsAd(spanish)}
-    </UiEntity>
-  )
-}
-
-/** Letra de la canción, en el borde inferior para no tapar la cara de la princesa y sin pisar la insignia. */
-function endingLyric() {
-  const maxWidth = screenWidth() - (s(96) + 32) * 2
-  return (
-    <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: 18, left: 0 }, width: '100%', justifyContent: 'center' }}>
-      <NeonText value={gs.lyric} size={s(16)} align="center" wrap maxWidth={maxWidth} />
+      {gauntletsAd(copy)}
     </UiEntity>
   )
 }
 
 function buildInfo() {
   const showingVideo = gs.phase === 'intro' || gs.phase === 'ending'
+  // en partida móvil la esquina es del botón de salto: la insignia pasa al centro
+  const right = isMobile() && gs.phase === 'playing' ? (screenWidth() - s(96)) / 2 : 16
   return (
     <UiEntity uiTransform={fill}>
-      {/* en esta capa para quedar por encima de la imagen superpuesta al vídeo */}
-      {gs.phase === 'ending' && gs.lyric !== '' && endingLyric()}
-      <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: 18, right: 16 }, width: s(96), height: s(34), flexDirection: 'column' }}>
+      <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: 18, right }, width: s(96), height: s(34), flexDirection: 'column' }}>
         <UiEntity uiTransform={{ width: '100%', height: s(24), flexShrink: 0 }}
           uiBackground={{ textureMode: 'stretch', texture: { src: 'assets/images/ui/zeroxwork-badge.png' } }}
           onMouseDown={() => { void openExternalUrl({ url: 'https://zeroxwork.com/member/pablo' }) }} />
@@ -231,14 +306,15 @@ function buildInfo() {
 
 export function setupHud(playAgain: () => void) {
   ReactEcsRenderer.setUiRenderer(() => ui(playAgain))
+  engine.addSystem(continueInputSystem)
   // La etiqueta también se dibuja sobre la apertura, cuyo renderer usa zIndex 100.
   ReactEcsRenderer.addUiRenderer(engine.addEntity(), buildInfo, { zIndex: 101 })
   ReactEcsRenderer.addUiRenderer(engine.addEntity(), helpBubble)
+  // sin márgenes seguros, como el vídeo, y por encima de su imagen superpuesta
 }
 
 function ui(playAgain: () => void) {
   const showingVideo = gs.phase === 'intro' || gs.phase === 'ending'
-  const spanish = chosenLang() === 'es'
   return (
     <UiEntity uiTransform={{ width: '100%', height: '100%', positionType: 'absolute' }}>
       {/* flash rojo al recibir daño */}
@@ -253,6 +329,7 @@ function ui(playAgain: () => void) {
           Nunca arriba-izquierda: ahí van minimapa, chat y barra lateral del Explorer. */}
       {gs.phase === 'playing' && hudTopPanel(s)}
       {gs.phase === 'playing' && offscreenArrow()}
+      {gs.phase === 'playing' && buffPanel()}
 
       {/* barra de vida de Wolx */}
       {gs.bossActive && gs.phase === 'playing' && (
@@ -283,7 +360,8 @@ function ui(playAgain: () => void) {
         </UiEntity>
       )}
 
-      {gs.phase === 'playing' && (
+      {/* ayuda de teclado: en móvil mandan los botones de mobileControls.tsx */}
+      {gs.phase === 'playing' && !isMobile() && (
         <UiEntity uiTransform={{ positionType: 'absolute', position: { bottom: 18, left: 0 }, width: '100%', height: s(32.5), justifyContent: 'center' }}>
           <UiEntity uiTransform={{ width: s(218), height: '100%', flexShrink: 0 }}
             uiBackground={{ textureMode: 'stretch', texture: { src: 'assets/images/ui/controls-frame.png' } }} />
@@ -292,28 +370,10 @@ function ui(playAgain: () => void) {
       {gs.phase === 'intro' && introOverlay()}
       {gs.phase === 'controls' && controlsScreen()}
 
-      {/* muerte */}
-      {gs.phase === 'dead' && (
-        <UiEntity uiTransform={{ width: '100%', height: '100%', positionType: 'absolute', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}
-          uiBackground={{ color: Color4.create(0, 0, 0, 0.75) }}>
-          {textRow('YOU HAVE FALLEN', s(44), s(60), 'magenta')}
-          {neonButton('RETRY', s(22), true, retryCheckpoint, { width: s(160), height: s(36), margin: { top: s(12) } })}
-        </UiEntity>
-      )}
+      {/* sin vidas: insert coin (AR-205) */}
+      {gs.phase === 'dead' && continueScreen(s, neonButton)}
 
-      {gs.phase === 'langChoice' && (
-        <UiEntity uiTransform={{ width: '100%', height: '100%', positionType: 'absolute', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}
-          uiBackground={{ color: Color4.create(0.05, 0, 0.1, 0.8) }}>
-          {textRow('ELIGE IDIOMA · CHOOSE LANGUAGE', s(16), s(44), 'white', { margin: { top: s(6) }, opacity: 0.6 })}
-          <UiEntity uiTransform={{ width: '90%', height: s(36), flexDirection: 'row', justifyContent: 'center', margin: { top: s(8) } }}>
-            {neonButton('ESPAÑOL', s(18), chosenLang() === 'es', () => chooseLang('es'),
-              { width: s(150), height: s(34), margin: { right: s(8) } })}
-            {neonButton('ENGLISH', s(18), chosenLang() === 'en', () => chooseLang('en'), { width: s(150), height: s(34) })}
-          </UiEntity>
-        </UiEntity>
-      )}
-
-      {gs.phase === 'victory' && victoryScreen(spanish, playAgain)}
+      {gs.phase === 'victory' && victoryScreen(chosenLang() ?? 'en', playAgain)}
     </UiEntity>
   )
 }

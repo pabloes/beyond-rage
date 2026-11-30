@@ -10,7 +10,7 @@ export const gs = {
   objective: '',
   hp: 5,
   maxHp: 5,
-  lives: 3,             // sigue en negativo: no hay game over
+  lives: 3,             // nunca baja de 0: a 0 se abre el insert coin (fase 'dead')
   coins: 0,
   powerLevel: 0,
   lifeLostT: 0,         // aviso "LIFE LOST" en el HUD

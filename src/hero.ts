@@ -1,8 +1,11 @@
-import { engine, Entity, Transform, inputSystem, InputAction, PointerEventType, AvatarShape, Tween, EasingFunction } from '@dcl/sdk/ecs'
-import { Color3, Quaternion, Vector3 } from '@dcl/sdk/math'
+import {
+  engine, Entity, Transform, inputSystem, InputAction, PointerEventType, AvatarShape, Tween, EasingFunction,
+  Billboard, BillboardMode, Material, MaterialTransparencyMode, MeshRenderer, TextureWrapMode
+} from '@dcl/sdk/ecs'
+import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { getPlayer } from '@dcl/sdk/players'
-import { gs } from './gameState'
-import { HERO, PLAYER, LANE_Z, MIN_X, MAX_X } from './config'
+import { gs, onReset, Stage } from './gameState'
+import { HERO, PLAYER, LANE_Z, MIN_X, MAX_X, BUFFS, BuffKind } from './config'
 import { spawnPop } from './projectiles'
 import { sfx } from './sfx'
 
@@ -31,6 +34,16 @@ export const hero = {
   moving: false
 }
 
+/** Segundos restantes de cada power-up; 0 = inactivo. */
+export const heroBuffs: Record<BuffKind, number> = { shield: 0, triple: 0 }
+const BUFF_KINDS = Object.keys(BUFFS) as BuffKind[]
+let buffStage: Stage = 'castle'
+
+/** Burbuja del escudo; offset = separación hacia la cámara para que no corte al avatar. */
+const BUBBLE = { size: 2.5, y: 0.95, crouchScale: 0.7, offset: 0.55, glow: 1.4, alpha: 0.9, pulse: 0.05, pulseSpeed: 6 }
+let bubble: Entity
+let bubbleAge = 0
+
 let rootV: Entity        // padre: tweens verticales (saltos)
 let avatarH: Entity      // hijo: AvatarShape + tween horizontal de carrera
 let avatarReady = false
@@ -45,6 +58,11 @@ let jumpsLeft = 2
 let airPhase: 'none' | 'up' | 'down' = 'none'
 let apexY = 0
 let jumpCut = false
+let riseT = 0            // tiempo desde el último despegue (salto o doble salto)
+// Salto variable: soltar antes de MIN_RISE_T no corta (toque ≈ 0.9 m); al cortar,
+// vy baja a CUT_VY (no a 0) y sigue subiendo con un arco suave.
+const MIN_RISE_T = 0.08
+const CUT_VY = 3
 let platforms: readonly { min: number; max: number; y: number }[] = []
 let lastFacing = 1
 let emoteTs = 1
@@ -63,6 +81,7 @@ const EMOTES = {
   sit:      { id: 'sittingGround1', dur: Infinity },
   punch:    { id: 'punch', dur: 1.1 },
   throw:    { id: 'throw', dur: 1.3 },
+  parry:    { id: 'fistpump', dur: 1.2 },
   hurt:     { id: 'assets/asset-packs/hurt/Hurt_emote.glb', dur: 0.42 }, // tools/gen_hurt_emote.py
   knockdown: { id: 'assets/asset-packs/knockdown/Knockdown_emote.glb', dur: 1.7 } // tools/gen_knockdown_emote.py
 } as const
@@ -94,7 +113,70 @@ export function buildHero() {
     rotation: Quaternion.fromEulerDegrees(0, 90, 0)
   })
 
+  buildBubble()
   engine.addSystem(avatarCloneSystem)
+}
+
+/** Se crea a escala 0 al arrancar para que la textura esté aplicada cuando caiga el primer escudo. */
+function buildBubble() {
+  bubble = engine.addEntity()
+  Transform.create(bubble, { parent: avatarH, scale: Vector3.Zero() })
+  MeshRenderer.setPlane(bubble)
+  Billboard.create(bubble, { billboardMode: BillboardMode.BM_Y })
+  const texture = Material.Texture.Common({ src: 'assets/images/pickups/bubble.png', wrapMode: TextureWrapMode.TWM_CLAMP })
+  Material.setPbrMaterial(bubble, {
+    texture,
+    emissiveTexture: texture,
+    albedoColor: Color4.create(1, 1, 1, BUBBLE.alpha),
+    emissiveColor: Color3.White(),
+    emissiveIntensity: BUBBLE.glow,
+    transparencyMode: MaterialTransparencyMode.MTM_ALPHA_BLEND,
+    castShadows: false
+  })
+}
+
+export function grantBuff(kind: BuffKind) {
+  heroBuffs[kind] = BUFFS[kind].duration
+}
+
+/** Gasta el escudo si está activo: true = el golpe queda absorbido. */
+export function absorbHit(): boolean {
+  if (heroBuffs.shield <= 0) return false
+  heroBuffs.shield = 0
+  showBubble(0)
+  spawnPop(hero.x, hero.y + BUBBLE.y, Color3.create(0.35, 0.9, 1), 1.4)
+  sfx('hit')
+  return true
+}
+
+function clearBuffs() {
+  for (const kind of BUFF_KINDS) heroBuffs[kind] = 0
+}
+
+/** El escalado es en local del avatar, que está girado 90°: su +X apunta a la cámara solo mirando a la derecha. */
+function showBubble(dt: number) {
+  const t = Transform.getMutableOrNull(bubble)
+  if (!t) return
+  if (heroBuffs.shield <= 0 || gs.phase !== 'playing') {
+    if (t.scale.x !== 0) t.scale = Vector3.Zero()
+    return
+  }
+  bubbleAge += dt
+  const k = (gs.crouching ? BUBBLE.crouchScale : 1) * (1 + BUBBLE.pulse * Math.sin(bubbleAge * BUBBLE.pulseSpeed))
+  t.position = Vector3.create(BUBBLE.offset * lastFacing, BUBBLE.y * (gs.crouching ? BUBBLE.crouchScale : 1), 0)
+  t.scale = Vector3.create(BUBBLE.size * k, BUBBLE.size * k, 1)
+}
+
+/** El tiempo solo corre jugando; un duelo con Wolx o un cambio de escenario retiran los power-ups. */
+function updateBuffs(dt: number) {
+  if (gs.bossActive || gs.stage !== buffStage) {
+    clearBuffs()
+    buffStage = gs.stage
+  }
+  if (gs.phase === 'playing') {
+    for (const kind of BUFF_KINDS) heroBuffs[kind] = Math.max(0, heroBuffs[kind] - dt)
+  }
+  showBubble(dt)
 }
 
 /** Guanteletes que el héroe viste siempre (item 0 de la colección). */
@@ -206,6 +288,13 @@ export function heroAttackEmote(charged: boolean) {
   }
 }
 
+/** Gesto de parry (puño en alto) al reflejar el rayo; mismas reglas de encadenado que el daño. */
+export function heroParryEmote() {
+  if (!avatarReady || gs.crouching) return
+  if (hero.grounded && hero.moving && !curEmote) return // corriendo sin cadena: no aparcar un intent
+  play('parry')
+}
+
 /** Reacción de daño desde damagePlayer: encadena sobre lo que suene; el scheduler devuelve la cadena. */
 export function heroHurtEmote() {
   if (!avatarReady) return
@@ -227,6 +316,23 @@ export function heroKnockdown() {
   }
   hero.moving = false
   hTween(hero.x, 0, 0, !hero.grounded)
+}
+
+/** Segundos de derribo ya en el suelo (0 mientras cae): el insert coin (AR-205) se abre con el héroe tumbado. */
+export function heroKnockElapsed(): number {
+  return knockPending ? 0 : PLAYER.knockdown - knockT
+}
+
+/** Sin vidas: se sienta en el suelo (emote en bucle) mientras está abierto el diálogo de continuar. */
+export function heroStayDown() {
+  if (avatarReady) play('sit')
+}
+
+/** Al continuar: clip corto de levantarse y sin control durante `lockT` s. */
+export function heroGetUp(lockT: number) {
+  knockPending = false
+  knockT = lockT
+  if (avatarReady) play('land')
 }
 
 /** true mientras dura el derribo (hero.ts, combat.ts y la invulnerabilidad de player.ts lo leen). */
@@ -296,6 +402,8 @@ export function resetHero() {
   // sin emote aquí: con el avatar llegando, el intent quedaría aparcado y saltaría tarde
 }
 
+onReset(clearBuffs)
+
 /**
  * Teletransporte instantáneo del AvatarShape.
  * Escribir el Transform sin tween hace que el motor lo lleve CORRIENDO al
@@ -312,6 +420,7 @@ function teleportH(x: number) {
 }
 
 export function heroSystem(dt: number) {
+  updateBuffs(dt)
   if (gs.phase !== 'playing') return
 
   if (knockT > 0) knockT -= dt
@@ -344,7 +453,7 @@ export function heroSystem(dt: number) {
     if (left) dir -= 1
   }
   if (dir !== 0) gs.facing = dir
-  const speed = inputSystem.isPressed(InputAction.IA_MODIFIER) ? HERO.walkSpeed : HERO.speed
+  const speed = HERO.speed
   hero.x = Math.min(boundMax, Math.max(boundMin, hero.x + dir * speed * dt))
   // empujando contra un límite: mira hacia él, pero cuenta como parado
   if ((dir > 0 && hero.x >= boundMax) || (dir < 0 && hero.x <= boundMin)) dir = 0
@@ -395,6 +504,7 @@ export function heroSystem(dt: number) {
       hero.vy = HERO.jumpVy * 0.92
       jumpsLeft = 0
       jumpCut = false
+      riseT = 0
       sfx('djump')
       play('jump')
       vTweenUp(hero.y, hero.vy)
@@ -411,11 +521,13 @@ export function heroSystem(dt: number) {
 
   // ── gravedad / arco ──
   if (!hero.grounded) {
-    if (!jumpHeld && hero.vy > 3 && !jumpCut) {
-      hero.vy = 0
+    riseT += dt
+    if (!jumpHeld && !jumpCut && riseT >= MIN_RISE_T && hero.vy > CUT_VY && airPhase === 'up') {
+      // sigue subiendo: nuevo tween de subida hasta el ápice recortado; el cruce
+      // vy ≤ 0 de abajo pone 'fall' + vTweenDown como en el salto completo
+      hero.vy = CUT_VY
       jumpCut = true
-      play('fall')
-      vTweenDown(hero.y)
+      vTweenUp(hero.y, hero.vy)
     }
     const prevVy = hero.vy
     const prevY = hero.y
@@ -486,5 +598,6 @@ function launch() {
   hero.vy = HERO.jumpVy
   hero.grounded = false
   hero.coyote = 0
+  riseT = 0
   vTweenUp(hero.y, hero.vy)
 }

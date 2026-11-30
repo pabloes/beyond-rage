@@ -1,5 +1,5 @@
 import { engine, Entity, Transform, MeshRenderer, Material, Billboard, BillboardMode } from '@dcl/sdk/ecs'
-import { Color3, Vector3 } from '@dcl/sdk/math'
+import { Color3, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
 import { playerPos, damagePlayer } from './player'
 import { COMBAT, LANE_Z, CORRIDOR_LEN } from './config'
@@ -28,7 +28,7 @@ export const projectiles: Projectile[] = []
 
 /** Sprites de proyectil: render del Galactic Gauntlet (Blender) + estela, PNG 2:1, puño a la derecha (_R) o izquierda (_L). */
 const SPRITES = {
-  pulse:  { size: 2.0, glow: 1.3, pool: 8 },
+  pulse:  { size: 2.0, glow: 1.3, pool: 14 }, // el triple pulso gasta tres por disparo
   cannon: { size: 2.9, glow: 1.6, pool: 4 }
 } as const
 const POP = { texture: 'combat-burst', glow: 1.4, duration: 0.25, pool: 10 }
@@ -68,7 +68,7 @@ export function spawnProjectile(opts: {
   vx: number; vy?: number; gravity?: number
   damage: number; radius: number
   kind: Projectile['kind']
-} & ({ owner: 'player' } | { owner: 'enemy'; life: number })) {
+} & ({ owner: 'player'; hitIds?: Set<number> } | { owner: 'enemy'; life: number })) {
   const position = Vector3.create(opts.x, gs.floorY + opts.y, LANE_Z)
   const scale = opts.owner === 'player' ? COMBAT.powerScales[gs.powerLevel] : 1
   let e: Entity
@@ -85,12 +85,18 @@ export function spawnProjectile(opts: {
     pool = spritePools[texture]
     e = pool.pop() ?? createPlane(texture, sp.glow)
     const size = sp.size * scale
-    Transform.createOrReplace(e, { position, scale: Vector3.create(size, size / 2, 1) })
+    // Billboard anularía la inclinación: un disparo en diagonal va sin él (la cámara lateral lo ve de frente).
+    const tilt = opts.vy ? Math.atan(opts.vy / opts.vx) * 180 / Math.PI : 0
+    if (tilt) Billboard.deleteFrom(e)
+    else Billboard.createOrReplace(e, { billboardMode: BillboardMode.BM_Y })
+    Transform.createOrReplace(e, {
+      position, rotation: Quaternion.fromEulerDegrees(0, 0, tilt), scale: Vector3.create(size, size / 2, 1)
+    })
   }
   projectiles.push({
     entity: e, vx: opts.vx, vy: opts.vy ?? 0, gravity: opts.gravity ?? 0,
     life: opts.owner === 'enemy' ? opts.life : null, damage: opts.damage, radius: opts.radius * scale,
-    owner: opts.owner, kind: opts.kind, hitIds: new Set<number>(), fx, pool
+    owner: opts.owner, kind: opts.kind, hitIds: (opts.owner === 'player' && opts.hitIds) || new Set<number>(), fx, pool
   })
   return e
 }
@@ -147,6 +153,7 @@ export function projectileSystem(dt: number) {
     }
     if (t.position.x < 0 || t.position.x > CORRIDOR_LEN ||
       (p.life !== null && p.life <= 0) ||
+      (p.owner === 'player' && p.vy < 0 && t.position.y <= gs.floorY + 0.15) ||
       (p.owner === 'player' && pastSideCameraEdge(t.position.x, p.vx, t.scale.x / 2))) {
       removeProjectile(p)
       continue

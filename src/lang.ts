@@ -1,7 +1,16 @@
 import { END_SONG } from './config'
+import { NEON_GLYPHS } from './neonFontMetrics'
 
 /** Idiomas con contenido propio en la escena. */
-export type Lang = 'es' | 'en'
+export type Lang = 'es' | 'en' | 'pl' | 'pt'
+
+// La fuente del juego aún no tiene estas letras polacas y portuguesas: se dibujan con la letra base
+// en vez de desaparecer. Cuando el atlas las incluya, sus métricas reales tienen prioridad.
+const BASE_LETTERS = {
+  Ą: 'A', Ć: 'C', Ę: 'E', Ł: 'L', Ń: 'N', Ś: 'S', Ź: 'Z', Ż: 'Z',
+  Â: 'A', Ã: 'A', À: 'A', Ê: 'E', Ô: 'O', Õ: 'O', Ç: 'C'
+}
+for (const [letter, base] of Object.entries(BASE_LETTERS)) NEON_GLYPHS[letter] ??= NEON_GLYPHS[base]
 
 /**
  * Idioma del tema final: lo ELIGE el jugador, no se detecta.
@@ -40,6 +49,14 @@ export function endSong(lang: Lang) {
   return END_SONG[lang]
 }
 
+/** Botón de la pantalla final que repite el videoclip. */
+export const REPLAY_ENDING_LABEL: Record<Lang, string> = {
+  es: 'VER VÍDEO DE NUEVO',
+  en: 'WATCH VIDEO AGAIN',
+  pl: 'ZOBACZ WIDEO PONOWNIE',
+  pt: 'VER O VÍDEO DE NOVO'
+}
+
 /** Frases de la princesa tras tumbar a Wolx, en el idioma elegido en el selector. */
 export const PRINCESS_LINES: Record<Lang, { fallen: string[]; heart: string }> = {
   es: {
@@ -49,5 +66,13 @@ export const PRINCESS_LINES: Record<Lang, { fallen: string[]; heart: string }> =
   en: {
     fallen: ['The more damage he takes, the bigger and more powerful he becomes.', 'We have to go in through his mouth, all the way to his heart.'],
     heart: 'No! Stop! He isn’t evil, he’s just sad and angry.'
+  },
+  pl: {
+    fallen: ['Im więcej obrażeń otrzymuje, tym staje się większy i potężniejszy.', 'Musimy wejść przez jego paszczę aż do samego serca.'],
+    heart: 'Nie! Przestań! On nie jest zły, jest tylko smutny i rozgniewany.'
+  },
+  pt: {
+    fallen: ['Quanto mais dano ele sofre, maior e mais poderoso ele fica.', 'Temos que entrar pela boca dele até o coração.'],
+    heart: 'Não! Para! Ele não é mau, só está triste e com raiva.'
   }
 }

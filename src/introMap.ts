@@ -9,11 +9,13 @@ import {
   MainCamera,
   EngineInfo,
   AudioSource,
+  AssetLoad,
   UiCanvasInformation
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { getPlayer } from '@dcl/sdk/players'
 import { INTRO } from './config'
+import { DEFERRED_TEXTURES } from './preloadTextures'
 import { NEON_FONT, NEON_GLYPHS } from './neonFontMetrics'
 
 /**
@@ -170,9 +172,9 @@ function mapLabel(parent: Entity, text: string, x: number, y: number): Entity {
       const u1 = (gx + w) / atlasW
       const v0 = 1 - (gy + cellH) / atlasH
       const v1 = 1 - gy / atlasH
-      // vértices del plano en el Explorer, vistos desde la cámara: sup-der, inf-der, inf-izq, sup-izq
-      // (deducido de rc.157, donde [u1,v1,u0,v1,u0,v0,u1,v0] salía traspuesto: T→⊣, E con el lomo abajo)
-      const quad = [u1, v1, u1, v0, u0, v0, u0, v1]
+      // Comprobado en el Explorer: rc.159 usaba [u1,v1,u1,v0,u0,v0,u0,v1] y cada letra salía girada 180°
+      // (E→Ǝ, la S seguía siendo S y la cursiva seguía inclinada a la derecha). Esto es su opuesto exacto.
+      const quad = [u0, v0, u0, v1, u1, v1, u1, v0]
       const e = engine.addEntity()
       Transform.create(e, {
         parent: root,
@@ -257,6 +259,9 @@ export function playIntroMap(done: () => void) {
   const music = engine.addEntity()
   Transform.create(music, { position: SCREEN })
   AudioSource.create(music, { audioClipUrl: INTRO.music, playing: false, global: true, volume: INTRO.volume })
+
+  // texturas pesadas del final: descarga en segundo plano, sin esperar ni leer su estado
+  AssetLoad.create(engine.addEntity(), { assets: DEFERRED_TEXTURES })
 
   const stampAlpha: number[] = stamps.map(() => -1)
   function setAlpha(e: Entity, i: number, a: number) {

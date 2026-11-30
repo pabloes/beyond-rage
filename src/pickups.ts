@@ -1,15 +1,19 @@
 import { Billboard, BillboardMode, engine, Entity, Material, MaterialTransparencyMode, MeshRenderer, TextureWrapMode, Transform } from '@dcl/sdk/ecs'
 import { Color3, Color4, Vector3 } from '@dcl/sdk/math'
-import { COMBAT, LANE_Z, MAX_X, MIN_X, PICKUPS } from './config'
+import { BUFFS, BuffKind, COMBAT, DEV_BUFF_DROPS, LANE_Z, MAX_X, MIN_X, PICKUPS } from './config'
 import { gs, onReset, Stage } from './gameState'
 import { playerPos } from './player'
+import { grantBuff } from './hero'
 import { spawnPop } from './projectiles'
 import { sfx } from './sfx'
+import { coinMultiplier } from './runStats'
 
 const COLORS = {
   coin: Color3.create(0.35, 0.9, 1), // #59E6FF
   power: Color3.create(1, 0.3, 1), // #FF4DFF
-  health: Color3.create(0.49, 1, 0.23) // #7CFF3A
+  health: Color3.create(0.49, 1, 0.23), // #7CFF3A
+  shield: Color3.create(0.35, 0.9, 1),
+  triple: Color3.create(1, 0.3, 1)
 }
 // Solo visual: la recogida y la caída usan Pickup.y.
 const HOLO = { alpha: 0.85, lift: 0.18, bob: 0.1, bobSpeed: 3, glow: 1.3, pulse: 0.35, pulseSpeed: 5, pulseSteps: 4 }
@@ -27,7 +31,12 @@ type Pickup = {
 }
 
 const pickups: Pickup[] = []
-const pool: Record<PickupKind, Entity[]> = { coin: [], power: [], health: [] }
+const KINDS = Object.keys(COLORS) as PickupKind[]
+const pool: Record<PickupKind, Entity[]> = { coin: [], power: [], health: [], shield: [], triple: [] }
+/** Turno de la rotación de power-ups: así salen todos antes de repetir. */
+let nextBuff = 0
+
+const isBuff = (kind: PickupKind): kind is BuffKind => kind in BUFFS
 const HALF_SIZE = PICKUPS.size / 2
 
 function createPickupSprite(kind: PickupKind) {
@@ -36,11 +45,13 @@ function createPickupSprite(kind: PickupKind) {
   MeshRenderer.setPlane(entity)
   Billboard.create(entity, { billboardMode: BillboardMode.BM_Y })
   const texture = Material.Texture.Common({ src: `assets/images/pickups/${kind}.png`, wrapMode: TextureWrapMode.TWM_CLAMP })
+  // Las texturas de los power-ups ya vienen en sus colores: no se tiñen.
+  const tint = isBuff(kind) ? Color3.White() : COLORS[kind]
   Material.setPbrMaterial(entity, {
     texture,
     emissiveTexture: texture,
-    albedoColor: Color4.create(COLORS[kind].r, COLORS[kind].g, COLORS[kind].b, HOLO.alpha),
-    emissiveColor: COLORS[kind],
+    albedoColor: Color4.create(tint.r, tint.g, tint.b, HOLO.alpha),
+    emissiveColor: tint,
     emissiveIntensity: HOLO.glow,
     transparencyMode: MaterialTransparencyMode.MTM_ALPHA_BLEND,
     castShadows: false
@@ -60,12 +71,20 @@ function animateHologram(pickup: Pickup, dt: number) {
 }
 
 export function setupPickups() {
-  for (const kind of ['coin', 'power', 'health'] as const) pool[kind].push(createPickupSprite(kind))
+  for (const kind of KINDS) pool[kind].push(createPickupSprite(kind))
+}
+
+function rollKind(): PickupKind {
+  const { coinChance, powerChance, buffChance, buffDrops } = PICKUPS
+  const roll = DEV_BUFF_DROPS ? coinChance + powerChance : Math.random()
+  if (roll < coinChance) return 'coin'
+  if (roll < coinChance + powerChance) return 'power'
+  if (roll < coinChance + powerChance + buffChance) return buffDrops[nextBuff++ % buffDrops.length]
+  return 'health'
 }
 
 export function spawnPickup(x: number, y: number, enemyHomeX: number) {
-  const roll = Math.random()
-  const kind = roll < PICKUPS.coinChance ? 'coin' : roll < PICKUPS.coinChance + PICKUPS.powerChance ? 'power' : 'health'
+  const kind = rollKind()
   const { stage, zone, floorY } = gs
   let min = MIN_X
   let max = MAX_X
@@ -116,9 +135,10 @@ export function pickupSystem(dt: number) {
     if (Math.abs(pp.x - position.x) > PICKUPS.reachX ||
       pp.y > relativeY + HALF_SIZE || pp.y + heroHeight < relativeY - HALF_SIZE) continue
 
-    if (p.kind === 'coin') gs.coins++
+    if (p.kind === 'coin') gs.coins += coinMultiplier()
     else if (p.kind === 'power') gs.powerLevel = Math.min(COMBAT.powerScales.length - 1, gs.powerLevel + 1)
-    else gs.hp = Math.min(gs.maxHp, gs.hp + 1)
+    else if (p.kind === 'health') gs.hp = Math.min(gs.maxHp, gs.hp + 1)
+    else grantBuff(p.kind)
     sfx(p.kind === 'coin' ? 'click' : 'ready')
     spawnPop(position.x, relativeY, COLORS[p.kind], 0.6)
     releasePickup(i)
@@ -126,5 +146,6 @@ export function pickupSystem(dt: number) {
 }
 
 onReset(() => {
+  nextBuff = 0
   for (let i = pickups.length - 1; i >= 0; i--) releasePickup(i)
 })

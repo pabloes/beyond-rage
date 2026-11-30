@@ -17,8 +17,14 @@ import { setupSfx } from './sfx'
 import { INTRO, SKIP_TO_BOSS } from './config'
 import { gs } from './gameState'
 import { campaignSystem, enterRift } from './campaign'
+import { setupMobileControls } from './mobileControls'
+import { runStatsSystem } from './runStats'
+import { parrySystem, slowed } from './parry'
+import { reportProgress, sendEvent, startRun } from './statsClient'
 
 function opening() {
+  startRun()
+  reportProgress(1, 'castle')
   if (!INTRO.enabled || SKIP_TO_BOSS) {
     gs.phase = 'playing'
     return
@@ -39,6 +45,7 @@ function playAgain() {
 }
 
 export function main() {
+  sendEvent('enter')
   setupSfx()
   setupEnvironment()
   setupSideCamera()
@@ -47,17 +54,20 @@ export function main() {
   setupProjectiles()
   setupPickups()
   setupHud(playAgain)
+  setupMobileControls()
   setupBoss(enterRift)
   waitForModels(opening)
 
   engine.addSystem(enemyClockSystem)
   engine.addSystem(heroSystem)
   engine.addSystem(playerSystem)
+  engine.addSystem(parrySystem)
   engine.addSystem(combatSystem)
   engine.addSystem(enemySystem)
-  engine.addSystem(projectileSystem)
+  engine.addSystem(slowed(projectileSystem))
   engine.addSystem(waveSystem)
-  engine.addSystem(bossSystem)
-  engine.addSystem(campaignSystem)
+  engine.addSystem(slowed(bossSystem))
+  engine.addSystem(slowed(campaignSystem))
+  engine.addSystem(runStatsSystem)
   engine.addSystem(pickupSystem, 99_999) // después de los cambios de zona de las oleadas y la campaña
 }
