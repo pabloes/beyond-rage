@@ -126,7 +126,7 @@ export const SCORE = {
 }
 
 /** Servicio de stats y leaderboard (AR-211/212), HTTPS sin barra final. Vacío = no se envía ni se pide nada. */
-export const STATS_URL = 'https:/beyond-rage-stats.zeroxwork.com'
+export const STATS_URL = 'https://beyond-rage-stats.zeroxwork.com'
 
 /**
  * Power-ups temporales (AR-185). Se pierden al empezar un combate con Wolx y al cambiar de escenario,
