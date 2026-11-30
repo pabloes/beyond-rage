@@ -9,12 +9,12 @@ import {
   MainCamera,
   EngineInfo,
   AudioSource,
-  TextShape,
   UiCanvasInformation
 } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { getPlayer } from '@dcl/sdk/players'
 import { INTRO } from './config'
+import { NEON_FONT, NEON_GLYPHS } from './neonFontMetrics'
 
 /**
  * Cinemática de apertura montada en el motor (antes era intro_map.mp4).
@@ -46,12 +46,14 @@ const NODES = [
 // rótulo de cada nodo (centro, px del arte): junto a su lugar, libre de sello, halo y héroe
 const LABELS = [
   { text: 'THE DOCKS', x: 370, y: 805 },
-  { text: 'RED WOODS', x: 320, y: 525 }, // a la izquierda: bajo el árbol se sale del encuadre del viaje
+  // a la derecha del tronco: a la izquierda lo tapa el héroe en el muelle; más abajo se sale del encuadre del viaje
+  { text: 'RED WOODS', x: 765, y: 598 },
   { text: 'THE BRIDGE', x: 940, y: 775 },
   { text: 'THE RAMPARTS', x: 1290, y: 612 },
   { text: 'THE CASTLE', x: 1710, y: 514 }
 ]
-const LABEL_PX = 34 // cuerpo de letra en px del arte
+const LABEL_CAP = 26 // altura de mayúscula en px del arte
+const LABEL_FONT = 'assets/images/ui/font/neon_white.png' // la de los diálogos (NeonText)
 const ROAD: [number, number][] = [[280,652],[300,649],[325,645],[350,639],[374,628],[394,617],[413,603],[426,586],[435,565],[443,545],[453,525],[466,508],[479,494],[493,482],[503,462],[508,445],[525,432],[550,424],[590,422],[625,430],[650,445],[673,461],[684,476],[699,497],[718,514],[743,533],[763,550],[773,570],[785,592],[805,610],[829,622],[854,631],[880,635],[905,632],[925,629],[940,627],[960,628],[985,632],[1005,633],[1025,628],[1044,617],[1057,601],[1063,580],[1061,560],[1066,534],[1076,514],[1093,495],[1114,478],[1139,464],[1170,454],[1200,457],[1230,464],[1260,477],[1290,488],[1325,498],[1360,505],[1410,500],[1435,496],[1465,490],[1494,481],[1524,471],[1549,461],[1568,449],[1578,435],[1600,431],[1628,428]]
 // zoom final: encuadre con el castillo entero y sitio del héroe sin tapar la puerta
 const CASTLE_FOCUS = { x: 1628, y: 300 }
@@ -145,6 +147,46 @@ function place(e: Entity, x: number, y: number, size: number, rotZ = 0) {
   t.rotation = Quaternion.fromEulerDegrees(0, 0, rotZ)
 }
 
+/**
+ * Rótulo del mapa con la fuente de los diálogos (atlas de NeonText), en negro: un plano por letra
+ * recortado por UV. El material básico usa el propio atlas como alphaTexture, que se lee por brillo:
+ * queda solo el relleno blanco de la letra; el contorno y la sombra pintados se vuelven transparentes.
+ */
+function mapLabel(parent: Entity, text: string, x: number, y: number): Entity {
+  const root = engine.addEntity()
+  Transform.create(root, { parent, position: Vector3.create(mx(x), my(y), -0.005) })
+  const { atlasW, atlasH, cellH, ascent, cap, space, track } = NEON_FONT
+  const k = mpx(LABEL_CAP) / cap // metros por px del atlas
+  const tex = Material.Texture.Common({ src: LABEL_FONT })
+  let pen = 0
+  for (const c of text) pen += NEON_GLYPHS[c]?.[4] ?? space
+  pen = -(pen - track) / 2
+  const cy = (ascent - cellH / 2 - cap / 2) * k // mayúscula centrada en (x, y)
+  for (const c of text) {
+    const g = NEON_GLYPHS[c]
+    if (g) {
+      const [gx, gy, w, bearing] = g
+      const u0 = gx / atlasW
+      const u1 = (gx + w) / atlasW
+      const v0 = 1 - (gy + cellH) / atlasH
+      const v1 = 1 - gy / atlasH
+      // vértices del plano en el Explorer, vistos desde la cámara: sup-der, inf-der, inf-izq, sup-izq
+      // (deducido de rc.157, donde [u1,v1,u0,v1,u0,v0,u1,v0] salía traspuesto: T→⊣, E con el lomo abajo)
+      const quad = [u1, v1, u1, v0, u0, v0, u0, v1]
+      const e = engine.addEntity()
+      Transform.create(e, {
+        parent: root,
+        position: Vector3.create((pen + bearing + w / 2) * k, cy, 0),
+        scale: Vector3.create(w * k, cellH * k, 1)
+      })
+      MeshRenderer.setPlane(e, [...quad, ...quad])
+      Material.setBasicMaterial(e, { texture: tex, alphaTexture: tex, diffuseColor: Color4.Black(), castShadows: false })
+    }
+    pen += g?.[4] ?? space
+  }
+  return root
+}
+
 export function playIntroMap(done: () => void) {
   let started = false
   let finished = false
@@ -209,19 +251,7 @@ export function playIntroMap(done: () => void) {
     })
   }
 
-  // TextShape sin rotar se lee de frente mirando hacia +z, como la cámara
-  const labels = LABELS.map((l) => {
-    const e = engine.addEntity()
-    Transform.create(e, { parent: world, position: Vector3.create(mx(l.x), my(l.y), -0.005) })
-    TextShape.create(e, {
-      text: l.text,
-      fontSize: mpx(LABEL_PX) * 10, // 10 puntos = 1 m
-      textColor: Color4.create(1, 0.97, 0.9, 1),
-      outlineColor: Color3.create(0.04, 0.02, 0.02),
-      outlineWidth: 0.25
-    })
-    return e
-  })
+  const labels = LABELS.map((l) => mapLabel(world, l.text, l.x, l.y))
   const castleLabel = labels[labels.length - 1]
 
   const music = engine.addEntity()
