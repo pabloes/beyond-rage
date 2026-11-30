@@ -26,7 +26,7 @@ was produced for this project.
 | Game font atlas (AR-165, `src/neonText.tsx`) | Glyph sheets generated with ai-studio (`flux3-klein`), assembled by `tools/gen_font_atlas.py` | All rights reserved |
 | Sound effects and ambience (`assets/audio/fx/`) | Synthesised from scratch with numpy by `tools/gen_sfx.py` — no external samples | All rights reserved |
 | Ending videos (`assets/video/ending_*.mp4`) | Rendered by `tools/gen_ending_video.py` from stills generated with gpt-image and the project's own audio masters | All rights reserved |
-| Ending songs and voices (`assets/audio/end_es.mp3`, `end_en.mp3`) | Beyond Rage (own project) | All rights reserved |
+| Ending songs and vocals (`assets/audio/end_es.mp3`, `end_en.mp3`) | AI-generated for Beyond Rage; see the AI disclosure below | All rights reserved |
 | Avatar emotes (`assets/asset-packs/*_native`, `run_punch`) | Converted by `tools/anim2glb.py` from the native avatar animation clips of [decentraland/unity-explorer](https://github.com/decentraland/unity-explorer) | Apache-2.0 (Decentraland Foundation) |
 | Custom emotes (`assets/asset-packs/hurt`, `knockdown`, `fly`) | Authored with `tools/gen_hurt_emote.py` and `gen_knockdown_emote.py` on the official Decentraland avatar rig | All rights reserved |
 | Wolx animation clips inside `wolx.glb` | Retargeted by `tools/retarget_ual_wolx.py` from the Universal Animation Library (Standard) | Used under the library's own license; the source library is **not** redistributed in this repository |
@@ -37,7 +37,14 @@ this repository and from the deployed scene (see `.gitignore` and `.dclignore`).
 
 ## AI disclosure
 
-Generative AI was used for: 2D art and textures (Flux via the ai-studio MCP),
-the font glyph sheets (Flux), the stills of the ending cinematics (gpt-image),
-and code assistance (Claude Code, Codex). Prompts, models and seeds are recorded
-in `tools/ref/**/prompts.md`.
+Generative AI was used for part of this project:
+
+- **Graphics** — 2D art and textures (Flux via the ai-studio MCP), the font glyph
+  sheets (Flux) and the stills behind the ending cinematics (gpt-image).
+- **Audio** — the two ending songs and their Spanish and English vocals. The
+  in-game sound effects and ambience are **not** AI-generated: they are
+  synthesised procedurally with numpy by `tools/gen_sfx.py`.
+- **Code** — written with AI assistance (Claude Code, Codex).
+
+Prompts, models and seeds are recorded in `tools/ref/**/prompts.md`. The same
+disclosure is published on the itch.io project page.
