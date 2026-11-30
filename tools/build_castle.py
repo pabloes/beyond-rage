@@ -4,7 +4,8 @@ Escenario de castillo (Beyond Rage, fase 1) construido en Blender headless.
 Uso:
     blender -b --factory-startup -P tools/build_castle.py -- <dir_texturas> <dir_salida>
 
-Genera en <dir_salida> un .glb por modulo. Cada modulo se construye con el origen
+Genera en <dir_salida> un .gltf y un .bin por modulo, con texturas compartidas.
+Cada modulo se construye con el origen
 en el centro-abajo y "mirando" hacia DCL -Z (el lado de la camara), de modo que se
 coloca en main.composite con un Transform normal (rotacion 0).
 
@@ -55,7 +56,7 @@ _mat_cache = {}
 
 def mat(name, alpha=False, emissive=None, rough=0.85, metal=0.0, emissive_tex=None):
     """Principled BSDF con la textura <name>.png si existe; si no, color plano."""
-    key = (name, alpha, emissive, rough, emissive_tex)
+    key = (name, alpha, emissive, rough, metal, emissive_tex)
     if key in _mat_cache:
         return _mat_cache[key]
     m = bpy.data.materials.new(name)
@@ -559,6 +560,302 @@ def build_bg_panel():
     o = p.finish(uv_tile=1.0)
     return [o]
 
+def build_entry_gate():
+    """Puerta cerrada que cierra el inicio del patio, perpendicular al carril.
+
+    Se autora mirando a -X y el layout la gira 180°: z local = carril - z mundo.
+    En x no pasa de x=1 en el mundo: la escena empieza en x=0 y el heroe llega a x=1.5.
+    """
+    p = Part('entry_gate')
+    stone = mat('wall_block', rough=0.88)
+    wood  = mat('wood_plank', rough=0.9)
+    iron  = mat('roof_slate', rough=0.55, metal=0.3)
+    ivy   = mat('moss_trim', alpha=True, rough=0.9)
+
+    def slab(y0, y1, near, far, front, back, material):
+        # relief() y no box(): box() deja las caras ±X hacia dentro y aqui son las vistas
+        relief(p, [(near, y0), (far, y0), (far, y1), (near, y1)],
+               front, back - front, material, transverse=True)
+
+    def stone_block(y0, y1, near, far, front=-0.30):
+        """Sillar entre dos z relativas al carril; front es la x local de la cara vista."""
+        slab(y0, y1, near, far, front, 0.5, stone)
+
+    def merlons(y0, near, far, n):
+        step = (far - near) / n
+        for i in range(n):
+            a = near + step * (i + 0.19)
+            stone_block(y0, y0 + 0.62, a, a + step * 0.62, front=-0.42)
+
+    # z relativas al carril (z mundo - 22)
+    CENTER, HW, SPRING, RISE = 0.85, 1.75, 3.30, 1.85
+    NEAR, FAR = CENTER - HW, CENTER + HW
+
+    # jambas, torre trasera (tapa el corte del muro) y lienzo hasta el telon
+    stone_block(0, 5.65, -2.35, NEAR)
+    stone_block(0, 8.05, FAR, 4.55)
+    stone_block(0, 5.95, 4.55, 8.80, front=-0.10)
+    # pretil bajo hasta el de primer plano
+    stone_block(0, 0.80, -5.00, -2.35)
+    stone_block(0.80, 0.94, -5.00, -2.35, front=-0.42)
+
+    # zocalos, impostas, cornisas y almenas
+    for near, far in ((-2.35, NEAR), (FAR, 4.55)):
+        stone_block(0, 0.90, near, far, front=-0.51)
+        stone_block(SPRING - 0.22, SPRING, near, far, front=-0.48)
+    stone_block(5.65, 5.91, -2.45, FAR, front=-0.50)
+    stone_block(8.05, 8.33, FAR - 0.08, 4.63, front=-0.50)
+    stone_block(5.95, 6.19, 4.55, 8.80, front=-0.22)
+    merlons(5.91, -2.35, FAR, 4)
+    merlons(8.33, FAR, 4.55, 2)
+    merlons(6.19, 4.55, 8.80, 3)
+
+    # arco rebajado: enjutas y dovelas
+    SEG = 11
+    def arch(grow):
+        return [(CENTER + (HW + grow) * math.cos(math.pi * i / SEG),
+                 SPRING + (RISE + grow) * math.sin(math.pi * i / SEG)) for i in range(SEG + 1)]
+    inner = arch(0)
+    for (z0, y0), (z1, y1) in zip(inner, inner[1:]):
+        relief(p, [(z0, y0), (z0, 5.65), (z1, 5.65), (z1, y1)][::-1],
+               -0.30, 0.55, stone, transverse=True)
+    arch_band(p, inner, arch(0.42), -0.46, 0.18, stone, gap=0.045, transverse=True)
+
+    # hojas cerradas, retranqueadas bajo el arco
+    relief(p, [(NEAR, 0), (FAR, 0), *inner], -0.06, 0, wood, transverse=True)
+
+    def strap(near, far, y, h, front=-0.13):
+        slab(y - h / 2, y + h / 2, near, far, front, -0.06, iron)
+
+    for y in (0.55, 1.75, 3.05):
+        for near, far in ((NEAR, CENTER - 0.07), (CENTER + 0.07, FAR)):
+            strap(near, far, y, 0.20)
+        for k in range(6):
+            z = NEAR + 0.30 + k * (2 * HW - 0.60) / 5
+            p.tube((-0.13, y, -z), (-0.19, y, -z), 0.065, 0.02, 6, iron)
+    strap(CENTER - 0.045, CENTER + 0.045, (SPRING + RISE) / 2, SPRING + RISE, front=-0.10)
+    # tranca y aldabas
+    strap(CENTER - 1.15, CENTER + 1.15, 2.38, 0.26, front=-0.20)
+    for side in (-1, 1):
+        z = CENTER + side * 0.42
+        handle = [(z + 0.20 * math.cos(a), 1.28 + 0.20 * math.sin(a))
+                  for a in (math.pi * i / 4 for i in range(9))]
+        for (z0, y0), (z1, y1) in zip(handle, handle[1:]):
+            p.tube((-0.14, y0, -z0), (-0.14, y1, -z1), 0.035, 0.035, 5, iron, cap=False)
+
+    # hiedra colgando de las cornisas, como en el resto del muro
+    for z, y, w, h, x in ((3.45, 6.55, 1.5, 1.5, -0.49), (6.4, 4.60, 1.7, 1.35, -0.24)):
+        p.poly([(x, y, -z + w / 2), (x, y, -z - w / 2),
+                (x, y + h, -z - w / 2), (x, y + h, -z + w / 2)], ivy, uvmode=1)
+    return [p.finish(uv_tile=2.0)]
+
+# ─── sala del trono ───────────────────────────────────────────────────────────
+def pointed_arch(half_width, spring, rise, segments=8):
+    """Perfil de dos arcos, desde el arranque derecho hasta el izquierdo."""
+    half = []
+    for i in range(segments + 1):
+        angle = math.pi / 3 * i / segments
+        x = half_width * (2 * math.cos(angle) - 1) if i < segments else 0
+        half.append((x, spring + rise * math.sin(angle) / math.sin(math.pi / 3)))
+    return half + [(-x, y) for x, y in reversed(half[:-1])]
+
+
+def relief(p, outline, front, depth, material, transverse=False):
+    """Perfil antihorario en XY extruido hacia el fondo; el portal gira 90°."""
+    def at(z):
+        if transverse:
+            return [(z, y, -x) for x, y in outline]
+        return [(x, y, z) for x, y in outline]
+
+    face = at(front)
+    p.poly(face, material)
+    if depth:
+        back = at(front + depth)
+        p.poly(back[::-1], material)
+        for i in range(len(outline)):
+            j = (i + 1) % len(outline)
+            p.quad(back[i], back[j], face[j], face[i], material)
+
+
+def arch_band(p, inner, outer, front, depth, material, gap=0, transverse=False):
+    for i, (a, b) in enumerate(zip(inner, inner[1:])):
+        c, d = outer[i:i + 2]
+        strip = (Vector(a).lerp(b, gap), Vector(c).lerp(d, gap),
+                 Vector(d).lerp(c, gap), Vector(b).lerp(a, gap))
+        relief(p, strip, front, depth, material, transverse)
+
+
+def hall_wall(p, width, stone, slate):
+    p.box((0, 5.7, 0), (width, 11.4, 0.9), stone)
+    for y, height, depth in ((0.21, 0.42, 1.24), (0.55, 0.20, 1.14),
+                             (1.24, 0.13, 1.12), (9.9, 0.16, 1.28),
+                             (10.35, 0.38, 1.46), (11.20, 0.23, 2.80)):
+        p.box((0, y, 0), (width, height, depth), slate if y < 0.6 else stone)
+
+
+def hall_column(p, x, z, stone, slate, gold, height=9.8):
+    p.box((x, 0.15, z), (1.14, 0.30, 0.94), slate)
+    p.box((x, 0.35, z), (0.96, 0.18, 0.82), stone)
+    p.prism((x, 0.42, z), 0.45, 0.19, 8, slate, top_scale=0.83)
+    p.prism((x, 0.6, z), 0.38, height - 1.08, 10, stone, top_scale=0.78)
+    for y, radius, trim in ((0.62, 0.385, gold), (2.8, 0.376, slate),
+                            (height - 0.56, 0.335, gold)):
+        p.prism((x, y, z), radius, 0.075, 10, trim)
+    p.prism((x, height - 0.48, z), 0.34, 0.29, 8, stone, top_scale=1.43)
+    p.box((x, height - 0.11, z), (0.98, 0.22, 0.91), slate)
+
+
+def build_throne_gallery():
+    p = Part('throne_gallery')
+    stone, slate, gold = mat('throne_stone'), mat('throne_pavers'), mat('throne_gold', rough=0.42, metal=0.38)
+    hall_wall(p, 9.0, stone, slate)
+    inner = pointed_arch(2.38, 5.30, 2.73)
+    outer = pointed_arch(2.78, 5.30, 3.22)
+    relief(p, [(-2.38, 1.24), (2.38, 1.24), *inner], -0.46, 0, slate)
+    arch_band(p, inner, outer, -0.66, 0.20, stone, gap=0.038)
+    arch_band(p, pointed_arch(2.29, 5.30, 2.60), inner, -0.61, 0.14, gold)
+    for sign in (-1, 1):
+        x = sign * 2.58
+        p.box((x, 3.2, -0.54), (0.40, 4.2, 0.30), stone)
+        p.box((sign * 2.33, 3.27, -0.603), (0.09, 4.06, 0.035), gold)
+        p.box((x, 5.3, -0.58), (0.53, 0.20, 0.38), slate)
+        hall_column(p, sign * 3.72, -0.73, stone, slate, gold)
+    p.box((0, 1.25, -0.56), (5.68, 0.18, 0.31), slate)
+    p.box((0, 8.28, -0.67), (0.20, 0.21, 0.20), gold)
+    return [p.finish(uv_tile=2.45)]
+
+
+def build_throne_apse():
+    p = Part('throne_apse')
+    window = Part('throne_glass')
+    stone, slate, gold = mat('throne_stone'), mat('throne_pavers'), mat('throne_gold', rough=0.42, metal=0.38)
+    glass = mat('throne_glass', rough=0.83, emissive_tex=(1, 1, 1, 0.86))
+    hall_wall(p, 14.0, stone, slate)
+    inner = pointed_arch(2.86, 7.28, 2.36, segments=12)
+    mid = pointed_arch(3.00, 7.28, 2.58, segments=12)
+    outer = pointed_arch(3.40, 7.28, 2.85, segments=12)
+    relief(p, [(-3.40, 3.39), (3.40, 3.39), *outer], -0.52, 0, slate)
+    relief(window, [(-2.86, 3.62), (2.86, 3.62), *inner], -0.55, 0, glass)
+    arch_band(p, inner, mid, -0.72, 0.20, gold)
+    arch_band(p, mid, outer, -0.81, 0.28, stone, gap=0.025)
+    for sign in (-1, 1):
+        p.box((3.20 * sign, 5.44, -0.65), (0.40, 3.68, 0.33), stone)
+        p.box((2.93 * sign, 5.45, -0.64), (0.14, 3.66, 0.17), gold)
+        p.box((3.18 * sign, 7.28, -0.72), (0.64, 0.19, 0.46), slate)
+        x = sign * 5.32
+        niche = [(x - 0.63, 1.25), (x + 0.63, 1.25), (x + 0.63, 5.7),
+                 (x, 7.12), (x - 0.63, 5.7)]
+        relief(p, niche, -0.46, 0.0, slate)
+        hall_column(p, sign * 4.06, -0.81, stone, slate, gold)
+        hall_column(p, sign * 6.52, -0.60, stone, slate, gold)
+    p.box((0, 3.52, -0.68), (7.08, 0.20, 0.49), slate)
+    p.box((0, 3.64, -0.66), (6.58, 0.07, 0.31), gold)
+    glass_object = window.finish()
+    uv_fit(glass_object)
+    return [p.finish(uv_tile=2.45), glass_object]
+
+
+def build_throne_portal():
+    p = Part('throne_portal')
+    stone, slate, gold = mat('throne_stone'), mat('throne_pavers'), mat('throne_gold', rough=0.42, metal=0.38)
+    # El arranque delantero queda fuera de cuadro. Su base baja enmarca el plano.
+    inner = pointed_arch(3.65, 7.12, 3.20, segments=10)
+    middle = pointed_arch(3.78, 7.12, 3.37, segments=10)
+    outer = pointed_arch(4.56, 7.12, 4.01, segments=10)
+    arch_band(p, inner, middle, -0.31, 0.62, gold, transverse=True)
+    arch_band(p, middle, outer, -0.35, 0.70, stone, gap=0.031, transverse=True)
+    hall_column(p, 0, 4.05, stone, slate, gold, height=7.16)
+    p.box((0, 0.25, -4.13), (0.70, 0.50, 0.92), slate)
+    p.box((0, 0.53, -4.13), (0.70, 0.08, 1.00), stone)
+    return [p.finish(uv_tile=2.45)]
+
+
+def build_throne_end():
+    p = Part('throne_end')
+    stone, slate, gold = mat('throne_stone'), mat('throne_pavers'), mat('throne_gold', rough=0.42, metal=0.38)
+    p.box((0, 5.7, 0.34), (0.56, 11.4, 11.05), stone)
+    p.box((-0.11, 0.22, 0.34), (0.34, 0.44, 11.05), slate)
+    p.box((-0.15, 5.07, 0.34), (0.32, 0.09, 11.05), gold)
+    for z in (-4.6, -0.6, 3.9):
+        p.box((-0.19, 5.53, z), (0.42, 11.06, 0.57), slate)
+        p.box((-0.27, 0.31, z), (0.41, 0.62, 0.78), stone)
+    return [p.finish(uv_tile=2.45)]
+
+
+def build_throne_floor():
+    p = Part('throne_floor')
+    p.box((0, -0.1, 0.5), (16, 0.2, 11), mat('throne_pavers'), skip=('-y',))
+    return [p.finish(uv_tile=3.2)]
+
+
+def build_throne_runner():
+    p = Part('throne_runner')
+    carpet = mat('throne_runner', rough=1)
+    # La alfombra es una única cara sobre el suelo, con 4 m por repetición.
+    p.poly([(-15.65, 0.009, -1.62), (15.65, 0.009, -1.62),
+            (15.65, 0.009, 1.62), (-15.65, 0.009, 1.62)], carpet)
+    o = p.finish()
+    for loop in o.data.loops:
+        v = o.data.vertices[loop.vertex_index].co
+        o.data.uv_layers.active.data[loop.index].uv = (-v.x / 4, (-v.y + 1.62) / 3.24)
+    return [o]
+
+
+def build_throne_ledge():
+    p = Part('throne_ledge')
+    slate, gold = mat('throne_pavers'), mat('throne_gold', rough=0.42, metal=0.38)
+    p.box((0, 0.22, 0), (16, 0.44, 0.58), slate, skip=('-y',))
+    p.box((0, 0.46, 0), (16, 0.12, 0.73), slate)
+    p.box((0, 0.414, -0.37), (16, 0.028, 0.021), gold)
+    for x in (-6, -2, 2, 6):
+        p.box((x, 0.20, -0.32), (0.40, 0.34, 0.15), slate)
+    return [p.finish(uv_tile=2.1)]
+
+
+def build_royal_throne():
+    p = Part('royal_throne')
+    cushion = Part('royal_velvet')
+    slate, gold = mat('throne_pavers'), mat('throne_gold', rough=0.42, metal=0.38)
+    velvet = mat('throne_velvet', rough=0.95)
+    cyan = mat('throne_cyan', emissive=((0.35, 0.9, 1), 1.18))
+    magenta = mat('throne_magenta', emissive=((1, 0.4, 1), 0.93))
+
+    # Tarima de tres escalones. El primer canto queda en z=24.02 en el layout.
+    back = 1.38
+    for i, (width, front) in enumerate(((6.65, -1.26), (5.60, -0.98), (4.64, -0.68))):
+        depth = back - front
+        p.box((0, 0.115 + 0.23 * i, (front + back) / 2), (width, 0.23, depth), slate)
+        p.box((0, 0.179 + 0.23 * i, front + 0.018), (width - 0.10, 0.045, 0.045), gold)
+    p.box((0, 0.79, 0.21), (3.22, 0.20, 1.69), slate)
+    p.box((0, 1.14, 0.19), (2.70, 0.52, 1.47), slate)
+    p.box((0, 1.32, -0.45), (2.82, 0.12, 0.22), gold)
+    p.box((0, 1.48, 0.16), (2.31, 0.22, 1.21), velvet)
+
+    # Respaldo apuntado con doble moldura, pináculos y tapizado capitoné.
+    relief(p, [(-1.34, 1.1), (1.34, 1.1), (1.49, 3.52), (1.23, 4.40),
+               (0.60, 4.19), (0, 4.96), (-0.60, 4.19), (-1.23, 4.40),
+               (-1.49, 3.52)], 0.42, 0.50, slate)
+    relief(p, [(-1.14, 1.48), (1.14, 1.48), (1.16, 3.66), (0.60, 4.02),
+               (0, 4.70), (-0.60, 4.02), (-1.16, 3.66)], 0.34, 0.14, gold)
+    relief(cushion, [(-1.02, 1.55), (1.02, 1.55), (1.00, 3.61), (0.53, 3.91),
+                     (0, 4.49), (-0.53, 3.91), (-1.00, 3.61)], 0.285, 0.09, velvet)
+    for sign in (-1, 1):
+        x = 1.29 * sign
+        p.box((x, 1.48, -0.49), (0.37, 1.22, 0.38), slate)
+        p.box((x, 2.08, -0.05), (0.49, 0.23, 1.31), slate)
+        p.box((x, 2.21, -0.07), (0.44, 0.08, 1.26), gold)
+        p.prism((x, 2.25, -0.51), 0.19, 0.21, 6, gold, top_scale=0.37)
+        p.prism((x, 3.73, 0.65), 0.28, 0.51, 6, slate, top_scale=0.65)
+        p.prism((x, 4.15, 0.65), 0.19, 0.42, 6, gold, top_scale=0.12)
+        rune = [(x - 0.085, 2.7), (x + 0.085, 2.88), (x + 0.085, 3.22),
+                (x - 0.085, 3.04)]
+        relief(p, rune, 0.393, 0.0, cyan)
+    relief(p, [(0, 3.74), (0.17, 4.02), (0, 4.34), (-0.17, 4.02)], 0.246, 0.054, gold)
+    relief(p, [(0, 3.89), (0.076, 4.02), (0, 4.17), (-0.076, 4.02)], 0.244, 0.0, magenta)
+    velvet_object = cushion.finish()
+    uv_fit(velvet_object)
+    return [p.finish(uv_tile=2.1), velvet_object]
+
 # ─── main ─────────────────────────────────────────────────────────────────────
 MODULES = (
     ('floor_slab.gltf',  build_floor),
@@ -573,6 +870,15 @@ MODULES = (
     ('barrel.gltf',      build_barrel),
     ('tree_red.gltf',    build_tree),
     ('bg_panel.gltf',    build_bg_panel),
+    ('throne_floor.gltf', build_throne_floor),
+    ('throne_runner.gltf', build_throne_runner),
+    ('throne_ledge.gltf', build_throne_ledge),
+    ('throne_gallery.gltf', build_throne_gallery),
+    ('throne_apse.gltf', build_throne_apse),
+    ('throne_portal.gltf', build_throne_portal),
+    ('throne_end.gltf', build_throne_end),
+    ('royal_throne.gltf', build_royal_throne),
+    ('entry_gate.gltf',  build_entry_gate),
 )
 
 def main():

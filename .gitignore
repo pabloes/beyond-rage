@@ -1,12 +1,54 @@
-package-lock.json
-*.js
+# --- dependencias y build ---
 node_modules
+package-lock.json
 bin/
+*.js
+dist/
+
+# --- temporales de trabajo (no van al repo público) ---
+.tmp/
+.backups/
+.intro-build/
+__pycache__/
+*.pyc
+
+# --- herramientas de agentes (no son parte de la escena) ---
+.agents/
+.claude/
+.codex/
+.mcp.json
+skills-lock.json
+
+# --- librerías de animación de terceros (no se despliegan; ver CREDITS.md) ---
+assets/animation-packs/
+
+# --- sistema ---
 .DS_Store
 **/.DS_Store
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-# intermedios del vídeo de intro (arte + frames)
-.intro-build/
-__pycache__/
+
+# --- carpetas de trabajo de los scripts (renders intermedios, masters) ---
+tools/.*/
+
+# --- material de referencia pesado: se publican solo los prompts y notas ---
+tools/ref/**
+!tools/ref/**/
+!tools/ref/**/*.md
+
+# --- material de referencia y revisiones internas (no es parte de la escena) ---
+# Los prompts, modelos y seeds (tools/ref/**/*.md) sí se publican: son la trazabilidad del arte.
+tools/.ar44/
+tools/ref/**/*.png
+tools/ref/**/*.jpg
+tools/ref/**/*.jpeg
+tools/ref/**/*.webp
+tools/ref/**/*.gif
+tools/ref/**/*.mp4
+tools/ref/**/*.mov
+tools/ref/**/*.mp3
+tools/ref/**/*.wav
+tools/ref/**/*.ogg
+tools/ref/**/*.blend
+tools/ref/**/*.ttf

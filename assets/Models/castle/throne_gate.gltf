@@ -1,0 +1,137 @@
+{
+ "asset": {
+  "version": "2.0",
+  "generator": "tools/gen_throne_gate.py"
+ },
+ "scene": 0,
+ "scenes": [
+  {
+   "nodes": [
+    0
+   ]
+  }
+ ],
+ "nodes": [
+  {
+   "mesh": 0,
+   "name": "throne_gate"
+  }
+ ],
+ "meshes": [
+  {
+   "name": "throne_gate",
+   "primitives": [
+    {
+     "attributes": {
+      "POSITION": 0,
+      "NORMAL": 1,
+      "TEXCOORD_0": 2
+     },
+     "indices": 3,
+     "material": 0
+    }
+   ]
+  }
+ ],
+ "materials": [
+  {
+   "name": "throne_gate_iron",
+   "pbrMetallicRoughness": {
+    "baseColorTexture": {
+     "index": 0
+    },
+    "metallicFactor": 0.35,
+    "roughnessFactor": 0.62
+   }
+  }
+ ],
+ "textures": [
+  {
+   "sampler": 0,
+   "source": 0
+  }
+ ],
+ "samplers": [
+  {
+   "magFilter": 9729,
+   "minFilter": 9987,
+   "wrapS": 10497,
+   "wrapT": 33071
+  }
+ ],
+ "images": [
+  {
+   "mimeType": "image/png",
+   "name": "throne_gate",
+   "uri": "tex/throne_gate.png"
+  }
+ ],
+ "buffers": [
+  {
+   "byteLength": 178904,
+   "uri": "throne_gate.bin"
+  }
+ ],
+ "bufferViews": [
+  {
+   "buffer": 0,
+   "byteOffset": 0,
+   "byteLength": 61392,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 61392,
+   "byteLength": 61392,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 122784,
+   "byteLength": 40928,
+   "target": 34962
+  },
+  {
+   "buffer": 0,
+   "byteOffset": 163712,
+   "byteLength": 15192,
+   "target": 34963
+  }
+ ],
+ "accessors": [
+  {
+   "bufferView": 0,
+   "componentType": 5126,
+   "count": 5116,
+   "type": "VEC3",
+   "min": [
+    -0.12999999523162842,
+    0.0,
+    -3.549999952316284
+   ],
+   "max": [
+    0.12999999523162842,
+    5.840000152587891,
+    3.549999952316284
+   ]
+  },
+  {
+   "bufferView": 1,
+   "componentType": 5126,
+   "count": 5116,
+   "type": "VEC3"
+  },
+  {
+   "bufferView": 2,
+   "componentType": 5126,
+   "count": 5116,
+   "type": "VEC2"
+  },
+  {
+   "bufferView": 3,
+   "componentType": 5123,
+   "count": 7596,
+   "type": "SCALAR"
+  }
+ ]
+}

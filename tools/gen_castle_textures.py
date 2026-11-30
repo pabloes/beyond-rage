@@ -97,7 +97,10 @@ def masonry(rng, columns, rows, palette, mortar, surface):
     pixels = joint.copy()
     colors = [rgb(color) for color in palette]
     sandstone_light, sandstone_shade = map(rgb, (SANDSTONE_LIGHT, SANDSTONE_SHADE))
-    is_wall, is_floor, is_roof = (surface == name for name in ("wall", "floor", "roof"))
+    is_wall = surface in ("wall", "interior")
+    is_floor, is_roof = surface == "floor", surface == "roof"
+    if surface == "interior":
+        sandstone_light, sandstone_shade = map(rgb, ("#b18c79", "#4e3b48"))
     stagger = SIZE / columns / 2 if not is_floor else 0
     nominal_y = np.linspace(0, SIZE, rows + 1).astype(int) - 19
     edges_y = nominal_y + np.r_[0, rng.integers(-4, 5, rows - 1), 0]
@@ -136,7 +139,7 @@ def masonry(rng, columns, rows, palette, mortar, surface):
                 distance = np.minimum(distance, notch - rng.uniform(2.1, 4.2) + small)
 
             base = colors[int(rng.integers(len(colors)))].copy()
-            if is_wall:
+            if surface == "wall":
                 base = blend(base, rgb(SANDSTONE[0]), 0.12)
             base += rng.uniform(-4, 4)
             face = 8 * large + 3.0 * small + 1.55 * grit
@@ -188,7 +191,7 @@ def masonry(rng, columns, rows, palette, mortar, surface):
                     cut = ramp(1.4 - np.abs(x - trail) + small * 0.45)
                     rock = blend(rock, sandstone_shade * 0.78, 0.42 * fade * cut)
 
-            if is_wall and rng.random() < 0.47:
+            if surface == "wall" and rng.random() < 0.47:
                 moss_x = rng.choice((0.07, 0.18, 0.77, 0.92)) * width
                 moss_y = rng.choice((0.07, 0.92)) * height
                 patch = 0.82 - ((x - moss_x) / rng.uniform(13, 24)) ** 2 - ((y - moss_y) / 12) ** 2
@@ -217,6 +220,121 @@ def floor_stone(rng):
 def roof_slate(rng):
     """Tejas de pizarra fría, alternadas y con luz en el labio inferior."""
     return masonry(rng, 6, 12, SLATE, ROOF_MORTAR, "roof")
+
+
+def throne_stone(rng):
+    """Arenisca de interior, con facetas cálidas y juntas violáceas."""
+    colors = ("#796170", "#876c68", "#8b7169", "#715762", "#94786e", "#6c5963")
+    return masonry(rng, 4, 8, colors, "#45323e", "interior")
+
+
+def throne_pavers(rng):
+    """Losas de pizarra oscura con bordes labrados."""
+    colors = ("#484958", "#515060", "#424453", "#4a4657", "#555064", "#414250")
+    return masonry(rng, 5, 5, colors, "#292638", "floor")
+
+
+def throne_gold(rng):
+    """Latón bruñido con pátina rojiza y arañazos finos."""
+    broad = field(rng, 8, 8)
+    grain = field(rng, 46, 5)
+    fine = field(rng, 183, 122)
+    color = blend(rgb("#76502f"), rgb("#cc9b55"), 0.65 + 0.34 * broad + 0.12 * grain)
+    color = blend(color, rgb("#68413c"), 0.62 * ramp((-broad + 0.55 * fine - 0.61) * 2.7))
+    return as_image(color + (5 * grain + 4 * fine)[..., None])
+
+
+def throne_runner(rng):
+    """Alfombra carmesí con orla de rombos, repetible a lo largo del carril."""
+    y, x = np.mgrid[:SIZE, :SIZE] + 0.5
+    edge = np.minimum(y, SIZE - y)
+    broad, fibers = field(rng, 13, 15), field(rng, 173, 195)
+    weave = 3.8 * broad + 2.2 * fibers + 1.3 * np.cos((x + y) * np.pi / 2)
+    wear = np.exp(-((y - SIZE / 2) / 118) ** 2)
+    cloth = blend(rgb("#511525"), rgb("#922e3c"), 0.65 + 0.24 * wear + 0.07 * broad)
+    tone = 0.5 + 0.2 * np.cos((x * 2 + y) * np.pi / 32) * np.cos((x * 2 - y) * np.pi / 32)
+    cloth += ((3 * wear * tone + weave)[..., None]) * WARM_LIGHT
+
+    def stripe(at, width):
+        return 1 - ramp(np.abs(edge - at) - width * 0.5)
+
+    brass = rgb("#b88655") + (weave * 1.3)[..., None]
+    cloth = blend(cloth, rgb("#381725"), 0.81 * stripe(27, 47))
+    cloth = blend(cloth, brass, np.maximum.reduce((stripe(8, 3), stripe(12, 1),
+                                                  stripe(45, 2), stripe(51, 4), stripe(55, 1))))
+    diamond = np.abs((x + 32) % 64 - 32) / 20 + np.abs(edge - 28) / 10
+    trim = np.maximum(1 - ramp(np.abs(diamond - 1) * 11), 0.72 * (1 - ramp((diamond - 0.35) * 14)))
+    return as_image(blend(cloth, brass, trim))
+
+
+def throne_velvet(rng):
+    """Terciopelo capitoné, surcos diagonales y botones de latón."""
+    y, x = np.mgrid[:SIZE, :SIZE] / SIZE
+    a, b = (2 * x + 3 * y) % 1, (2 * x - 3 * y) % 1
+    da, db = np.minimum(a, 1 - a), np.minimum(b, 1 - b)
+    tuft = np.sin(np.pi * a) * np.sin(np.pi * b)
+    seam = np.exp(-np.minimum(da, db) * 25)
+    grain = 4.5 * field(rng, 17, 22) + 2.7 * field(rng, 133, 173)
+    cloth = blend(rgb("#4a1429"), rgb("#a93d4f"), 0.30 + 0.66 * tuft - 0.22 * seam)
+    cloth += grain[..., None] * WARM_LIGHT
+    buttons = 1 - ramp((np.hypot(da, db) - 0.054) * 80)
+    button_tone = rgb("#9c6a42") + ((a < 0.054) * 28 + grain)[..., None]
+    return as_image(blend(cloth, button_tone, buttons))
+
+
+def throne_glass(rng):
+    """Vidriera emplomada con rosetón, luna y tres lancetas."""
+    canvas = Image.new("RGB", (SIZE * SUPERSAMPLE, SIZE * SUPERSAMPLE), "#171827")
+    draw = ImageDraw.Draw(canvas)
+    lead = "#252037"
+
+    def pane(points, color, width=3):
+        points = [(round(x * SUPERSAMPLE), round(y * SUPERSAMPLE)) for x, y in points]
+        tint = np.clip(rgb(color) + rng.uniform(-7, 7), 0, 255).astype(int)
+        draw.polygon(points, fill=tuple(tint))
+        draw.line(points + points[:1], fill=lead, width=width * SUPERSAMPLE, joint="curve")
+
+    def circle(x, y, radius, fill, outline=lead, width=3):
+        bounds = tuple(round(v * SUPERSAMPLE) for v in (x - radius, y - radius, x + radius, y + radius))
+        draw.ellipse(bounds, fill=fill, outline=outline, width=width * SUPERSAMPLE)
+
+    cool = ("#466c79", "#3d8290", "#4a617c", "#6a658b", "#597d8a")
+    warm = ("#925771", "#a2597b", "#b4778d", "#745478")
+    for row, y in enumerate(range(-16, SIZE + 56, 56)):
+        for i, x in enumerate(range(-24, SIZE + 57, 56)):
+            x += 28 * (row % 2)
+            pane(((x - 28, y), (x, y - 56), (x + 28, y), (x, y + 56)),
+                 cool[(i + row * 3) % len(cool)], 2)
+
+    for i, x in enumerate((113, 256, 399)):
+        top = 262 if i == 1 else 292
+        pane(((x - 57, 512), (x + 57, 512), (x + 57, top + 83),
+              (x + 37, top + 38), (x, top), (x - 37, top + 38), (x - 57, top + 83)), "#b09569")
+        pane(((x - 47, 512), (x, 512), (x, top + 12), (x - 30, top + 45),
+              (x - 47, top + 88)), warm[i])
+        pane(((x, 512), (x + 47, 512), (x + 47, top + 88), (x + 30, top + 45),
+              (x, top + 12)), cool[i + 1])
+        for y in (top + 105, top + 169, top + 233):
+            pane(((x, y - 32), (x + 25, y), (x, y + 32), (x - 25, y)), "#807c9a")
+            pane(((x, y - 17), (x + 10, y), (x, y + 17), (x - 10, y)), "#cfaa72", 2)
+
+    cx, cy = 256, 193
+    circle(cx, cy, 106, "#9a7b71", width=5)
+    circle(cx, cy, 96, "#3d4f69")
+    for i in range(12):
+        angle = i * np.pi / 6 - np.pi / 2
+        petal = ((35, -0.17), (67, -0.24), (86, 0), (67, 0.24), (35, 0.17))
+        points = [(cx + r * np.cos(angle + da), cy + r * np.sin(angle + da)) for r, da in petal]
+        pane(points, (cool[1], warm[1], "#b59876")[i % 3])
+    circle(cx, cy, 40, "#687a98", width=4)
+    circle(cx - 2, cy, 28, "#dec6a0", width=2)
+    circle(cx + 8, cy - 6, 22, "#687a98", outline="#687a98", width=1)
+    for x, y in ((cx + 11, cy - 8), (cx + 18, cy + 6)):
+        pane(((x, y - 6), (x + 4, y), (x, y + 6), (x - 4, y)), "#dcb4a4", 1)
+
+    pixels = np.asarray(canvas.resize((SIZE, SIZE), Image.Resampling.LANCZOS), dtype=float)
+    mottling = 9 * field(rng, 26, 27) + 3.4 * field(rng, 170, 133)
+    return as_image(pixels + mottling[..., None])
 
 
 def wood_plank(rng):
@@ -868,12 +986,19 @@ def contact_sheet(textures, backdrop, fire, path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="directorio para los PNG")
-    output = parser.parse_args().output
+    parser.add_argument("--preview", type=Path, default=Path(__file__).resolve().parent / "ref" / "castle_tex_preview.png",
+                        help="ruta de la hoja de contacto")
+    args = parser.parse_args()
+    output = args.output
     output.mkdir(parents=True, exist_ok=True)
     generators = (wall_block, floor_stone, wood_plank, roof_slate, moss_trim, leaves_red, banner_red)
     *seeds, backdrop_seed, embers_seed = np.random.SeedSequence(SEED).spawn(len(generators) + 2)
     textures = {f"{generator.__name__}.png": generator(np.random.default_rng(seed))
                 for generator, seed in zip(generators, seeds)}
+    throne_generators = (throne_stone, throne_pavers, throne_gold, throne_runner, throne_velvet, throne_glass)
+    throne_seeds = np.random.SeedSequence([SEED, 1]).spawn(len(throne_generators))
+    textures.update({f"{generator.__name__}.png": generator(np.random.default_rng(seed))
+                     for generator, seed in zip(throne_generators, throne_seeds)})
     backdrop = far_backdrop(np.random.default_rng(backdrop_seed))
     fire = {"flame.png": flame(), "embers.png": embers(np.random.default_rng(embers_seed))}
     print(f"{'Fichero':24} {'Tamaño':>10} {'Modo':>5} {'Bytes':>11}")
@@ -882,7 +1007,7 @@ def main():
         texture.save(path)
         print(f"{name:24} {texture.width:>4}×{texture.height:<5} {texture.mode:>5} {path.stat().st_size:>11}")
 
-    preview_path = Path(__file__).resolve().parent / "ref" / "castle_tex_preview.png"
+    preview_path = args.preview
     contact_sheet(textures, backdrop, fire, preview_path)
     with Image.open(preview_path) as preview:
         print(f"{preview_path.name:24} {preview.width:>4}×{preview.height:<5} "

@@ -5,7 +5,7 @@ La usan `tools/preview_castle.py` (render en Blender) y
 `tools/gen_castle_composite.py` (escribe assets/scene/main.composite),
 asi que lo que se ve en el render es lo que se ve en la escena.
 
-Coordenadas DCL: X a lo largo del pasillo (0..64), Y altura, Z profundidad (0..32).
+Coordenadas DCL: X a lo largo del castillo (0..96), Y altura, Z profundidad (0..32).
 La camara esta en z=11.6 mirando a +Z, el carril de juego en z=22.
 """
 
@@ -57,9 +57,32 @@ for i, (x, rot) in enumerate(((4.6, 0), (26.9, 20), (27.8, -35), (49.8, 12), (58
     add('barrel', x, 0, PROP_Z - 0.25, rot=rot, name='Barrel %d' % (i + 1))
 
 # ── arces rojos detras del muro ───────────────────────────────────────────────
-for i, (x, s, rot) in enumerate(((1.8, 1.15, 20), (15.0, 0.95, -60), (33.0, 1.25, 130),
+for i, (x, s, rot) in enumerate(((5.0, 1.15, 20), (15.0, 0.95, -60), (33.0, 1.25, 130),
                                  (50.0, 1.0, 40), (62.8, 1.1, -110))):
     add('tree_red', x, 0, TREE_Z, scale=s, rot=rot, name='Tree %d' % (i + 1))
 
 # ── telon de fondo pintado (1 entidad, 8 tris, delante del cielo del motor) ──
 add('bg_panel', 32.0, 0.0, BG_Z, name='Far Backdrop')
+
+# ── sala del trono: patio hasta x=64, extremo de la sala en x=96 ────────────
+THRONE_WALL_Z = 27.1
+THRONE_X = 89.0
+for i, x in enumerate((72, 88), 1):
+    add('throne_floor', x, 0, LANE_Z, name='Throne Floor %d' % i)
+    add('throne_ledge', x, 0, 17.3, name='Throne Ledge %d' % i)
+add('throne_runner', 80, 0, LANE_Z, name='Throne Carpet')
+
+for i, x in enumerate((68.5, 77.5), 1):
+    add('throne_gallery', x, 0, THRONE_WALL_Z, name='Throne Gallery %d' % i)
+    add('banner', x, 1.35, 26.05, scale=1.42, name='Throne Banner %d' % i)
+add('throne_apse', THRONE_X, 0, THRONE_WALL_Z, name='Throne Stained Glass Wall')
+add('throne_portal', 64.35, 0, LANE_Z, name='Throne Entrance Portal')
+add('throne_end', 95.72, 0, LANE_Z, name='Throne End Wall')
+add('royal_throne', THRONE_X, 0, 25.28, name='Royal Throne')
+
+THRONE_TORCH = dict(color=(1.0, 0.52, 0.22), intensity=12500, range=9)
+for i, x in enumerate((66.5, 73.6, 82.65, 94.05), 1):
+    add('brazier', x, 0, 24.64, light=THRONE_TORCH, name='Throne Brazier %d' % i)
+
+# ── puerta cerrada del inicio (frena «Left Wall»; al final: no renumera) ──
+add('entry_gate', 0.5, 0, LANE_Z, rot=180, name='Entry Gate')

@@ -7,7 +7,7 @@ import random
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 
 GRID = 4
@@ -621,22 +621,24 @@ def stamp():
     base = Image.new("L", size)
     draw = ImageDraw.Draw(base)
     draw.polygon([(38, 50), (47, 42), (61, 52), (156, 136), (150, 147),
-                  (140, 145), (94, 104), (59, 73)], fill=135)
+                  (140, 145), (94, 104), (59, 73)], fill=150)
     draw.polygon([(145, 40), (155, 47), (148, 62), (109, 100), (77, 126),
-                  (49, 151), (39, 145), (43, 134), (71, 108), (114, 69)], fill=145)
-    draw.rounded_rectangle((8, 73, 183, 118), radius=4, fill=0, outline=224, width=4)
-    draw.line((16, 80, 175, 80), fill=105)
-    draw.line((16, 111, 175, 111), fill=105)
-    draw.text((96, 95), "CLEARED", font=font(33), anchor="mm", fill=244)
+                  (49, 151), (39, 145), (43, 134), (71, 108), (114, 69)], fill=160)
+    draw.rounded_rectangle((8, 73, 183, 118), radius=4, fill=0, outline=255, width=5)
+    draw.line((16, 80, 175, 80), fill=210)
+    draw.line((16, 111, 175, 111), fill=210)
+    draw.text((96, 95), "CLEARED", font=font(33), anchor="mm", fill=255)
 
     rng = random.Random(SEED + 1)
-    for _ in range(1750):
+    wear = Image.new("L", size, 255)
+    scratches = ImageDraw.Draw(wear)
+    for _ in range(500):
         x, y = rng.randrange(8, 184), rng.randrange(35, 154)
-        if base.getpixel((x, y)) > 0:
-            draw.line((x, y, x + rng.randrange(1, 5), y), fill=rng.randrange(0, 92))
-    image = Image.new("RGBA", size, "#ad555c")
-    image.putalpha(base)
-    return image.rotate(13, resample=Image.Resampling.BICUBIC)
+        scratches.line((x, y, x + rng.randrange(1, 4), y), fill=rng.randrange(110, 200))
+    alpha = ImageChops.darker(base, wear).rotate(13, resample=Image.Resampling.BICUBIC)
+    image = Image.new("RGBA", size, "#e01018")
+    image.putalpha(alpha)
+    return image
 
 
 def main():

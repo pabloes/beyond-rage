@@ -33,7 +33,20 @@ If you cannot run installs, read the skills directly at [https://github.com/dece
 - Scenes are written in TypeScript using the SDK7 Entity Component System: entities are ids, components are pure data, and logic lives in systems added via `engine.addSystem()`.
 - Scene content must stay within Decentraland's scene limits (triangle, material, and texture budgets scale with parcel count).
 
+## Concept art
+
+2D concept art (ai-studio MCP with Flux, not gpt-image or Codex) follows the project skill `tools/skills/concept-art/SKILL.md` (read it before starting): illustrations only, output to `tools/ref/concepts/<topic>/` (PNGs + `contact_sheet.png` + `prompts.md`), never touching `src/`, `assets/` or `main.crdt`. Save generated files with `download_mcp_file` and attach them with `attach_mcp_file`. If ai-studio is unavailable, say so and stop — no procedural substitutes. The design department directs all graphics.
+
 ## Documentation
 
 - Creator docs: [https://docs.decentraland.org](https://docs.decentraland.org)
 - AI-assisted workflow guide: [https://docs.decentraland.org/creator/scenes-sdk7/getting-started/vibe-coding](https://docs.decentraland.org/creator/scenes-sdk7/getting-started/vibe-coding)
+
+## Línea gráfica (norma)
+
+All new art (models, textures, UI, signs, FX, concept, video) follows [`tools/ref/style/STYLE.md`](tools/ref/style/STYLE.md), with references in `tools/ref/style/refs/`. In short:
+
+- Low-poly volumes with flat facets and hard edges, in polished black obsidian (glossy, specular). Never matte or grey.
+- Thin neon lines, rings and outlines with a glow halo, on a dark background. Red `#FF1C34` is for Wolx, the Otherside and the interior. Cyan `#59E6FF` and magenta `#FF4DFF` are for the hero and the UI. Green and pink are accents only.
+- UI uses faceted black panels with a neon border: no flat translucent boxes and no native text. The game has one font only, the AR-124 neon font (`src/neonText.tsx`).
+- 2D art and textures come from ai-studio (Flux) using the base prompt in STYLE.md, never procedurally.

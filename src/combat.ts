@@ -1,10 +1,10 @@
 import { inputSystem, InputAction, PointerEventType } from '@dcl/sdk/ecs'
-import { Color3 } from '@dcl/sdk/math'
 import { gs } from './gameState'
 import { COMBAT } from './config'
 import { playerPos } from './player'
-import { heroAttackEmote } from './hero'
+import { heroAttackEmote, heroLocked } from './hero'
 import { spawnProjectile } from './projectiles'
+import { sfx, sfxCharge } from './sfx'
 
 let cooldown = 0
 /** Disparos ya lanzados (emote en curso) esperando al frame del puño extendido. */
@@ -33,13 +33,26 @@ function anyHeld(): boolean {
  */
 export function combatSystem(dt: number) {
   if (gs.phase !== 'playing') {
+    sfxCharge(false)
+    gs.charging = false
+    gs.charge = 0
+    pending.length = 0
+    buffered = null
+    cooldown = 0
+    return
+  }
+  if (cooldown > 0) cooldown -= dt
+
+  // agachado o derribado no se dispara: se cancela carga, buffer y disparos sin lanzar.
+  // Al levantarse hace falta un PET_DOWN nuevo (mantener pulsado no dispara).
+  if (gs.crouching || heroLocked()) {
+    if (gs.charging) sfxCharge(false)
     gs.charging = false
     gs.charge = 0
     pending.length = 0
     buffered = null
     return
   }
-  if (cooldown > 0) cooldown -= dt
 
   const down = anyTriggered(PointerEventType.PET_DOWN)
   const up = anyTriggered(PointerEventType.PET_UP)
@@ -47,6 +60,7 @@ export function combatSystem(dt: number) {
   if (down && !gs.charging) {
     gs.charging = true
     gs.charge = 0
+    sfxCharge(true)
   }
   if (gs.charging) {
     // soltado: evento UP en este tick, o ya no hay tecla pulsada (UP perdido)
@@ -54,10 +68,14 @@ export function combatSystem(dt: number) {
       const charged = gs.charge >= COMBAT.chargeMin
       gs.charging = false
       gs.charge = 0
+      sfxCharge(false)
       if (cooldown <= 0) attack(charged)
       else buffered = { charged } // no se pierde: sale al terminar el cooldown
     } else {
+      const before = gs.charge
       gs.charge = Math.min(COMBAT.chargeMax, gs.charge + dt)
+      // el cañonazo ya está disponible: aviso para soltar
+      if (before < COMBAT.chargeMin && gs.charge >= COMBAT.chargeMin) sfx('ready')
     }
   }
 
@@ -86,19 +104,16 @@ function attack(charged: boolean) {
 function fire(charged: boolean, dir: number) {
   const pp = playerPos()
   if (!pp) return
+  sfx(charged ? 'cannon' : 'pulse')
   const spec = charged ? COMBAT.cannon : COMBAT.pulse
-  const y = (gs.crouching ? 0.75 : 1.25) + (pp.y > 0.3 ? pp.y : 0)
+  const y = 1.25 + (pp.y > 0.3 ? pp.y : 0)
   spawnProjectile({
     x: pp.x + dir * 0.8,
     y,
     vx: spec.speed * dir,
-    life: spec.life,
     damage: spec.damage,
     radius: spec.radius,
     owner: 'player',
-    kind: charged ? 'cannon' : 'pulse',
-    color: charged ? Color3.create(1, 0.35, 1) : Color3.create(0.35, 0.9, 1),
-    scale: charged ? 0.55 : 0.4,
-    sprite: charged ? 'cannon' : 'pulse'
+    kind: charged ? 'cannon' : 'pulse'
   })
 }

@@ -13,6 +13,9 @@
     "email": ""
   },
   "main": "bin/index.js",
+  "worldConfiguration": {
+    "name": "zeroxwork.dcl.eth"
+  },
   "tags": [
     "game",
     "beatemup"
@@ -23,10 +26,14 @@
       "1,0",
       "2,0",
       "3,0",
+      "4,0",
+      "5,0",
       "0,1",
       "1,1",
       "2,1",
-      "3,1"
+      "3,1",
+      "4,1",
+      "5,1"
     ],
     "base": "0,0"
   },

@@ -1,9 +1,9 @@
 """
 Render headless del escenario montado, con la camara del juego.
 
-    blender -b --factory-startup -P tools/preview_castle.py -- <dir_glb> <dir_png> [x1,x2,...]
+    blender -b --factory-startup -P tools/preview_castle.py -- <dir_gltf> <dir_png> [x1,x2,...]
 
-Importa los .glb de castle/, los coloca segun tools/castle_layout.py y renderiza
+Importa los .gltf de castle/, los coloca segun tools/castle_layout.py y renderiza
 desde la posicion real de la camara lateral (config.ts: y=2.7, z=11.6, fov=55).
 Solo para revisar: las luces y la camara viven aqui, nunca en los .glb.
 """
@@ -11,7 +11,7 @@ import bpy, math, os, sys
 from mathutils import Vector, Matrix
 
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-GLB_DIR = os.path.abspath(argv[0]) if argv else 'assets/Models/castle'
+MODEL_DIR = os.path.abspath(argv[0]) if argv else 'assets/Models/castle'
 OUT_DIR = os.path.abspath(argv[1]) if len(argv) > 1 else '/tmp/castle_preview'
 CAM_XS  = [float(v) for v in argv[2].split(',')] if len(argv) > 2 else [12.0, 32.0, 50.0]
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -33,7 +33,7 @@ def to_blender(x, y, z):
 wipe()
 templates = {}
 for name in sorted({e['module'] for e in L.LAYOUT}):
-    path = os.path.join(GLB_DIR, name + '.gltf')
+    path = os.path.join(MODEL_DIR, name + '.gltf')
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     new = [o for o in bpy.data.objects if o not in before]
@@ -77,10 +77,13 @@ bpy.context.collection.objects.link(sun)
 for e in L.LAYOUT:
     if not e.get('light'):
         continue
+    light = e['light']
     lt = bpy.data.lights.new('torch', 'POINT')
-    lt.energy, lt.color, lt.shadow_soft_size = 900, (1.0, 0.6, 0.28), 0.4
+    lt.energy = 900 * light['intensity'] / L.TORCH['intensity']
+    lt.color, lt.shadow_soft_size = light['color'], 0.4
+    lt.use_custom_distance, lt.cutoff_distance = True, light['range']
     lo = bpy.data.objects.new('torch', lt)
-    lo.location = to_blender(e['x'], 2.3, e['z'])
+    lo.location = to_blender(e['x'], 2.35, e['z'])
     bpy.context.collection.objects.link(lo)
 
 # ─── camara + render ──────────────────────────────────────────────────────────

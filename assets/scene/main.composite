@@ -7,12 +7,12 @@
     "512": {
      "json": {
       "position": {
-       "x": 32.0,
+       "x": 48.0,
        "y": -0.1,
        "z": 22.0
       },
       "scale": {
-       "x": 64,
+       "x": 96,
        "y": 0.2,
        "z": 10
       },
@@ -28,12 +28,12 @@
     "513": {
      "json": {
       "position": {
-       "x": 32.0,
+       "x": 48.0,
        "y": 4.0,
        "z": 25.5
       },
       "scale": {
-       "x": 64,
+       "x": 96,
        "y": 8,
        "z": 1
       },
@@ -49,12 +49,12 @@
     "514": {
      "json": {
       "position": {
-       "x": 32.0,
+       "x": 48.0,
        "y": 4.0,
        "z": 20.0
       },
       "scale": {
-       "x": 64,
+       "x": 96,
        "y": 8,
        "z": 0.3
       },
@@ -70,12 +70,12 @@
     "515": {
      "json": {
       "position": {
-       "x": 32.0,
+       "x": 48.0,
        "y": 4.0,
        "z": 23.8
       },
       "scale": {
-       "x": 64,
+       "x": 96,
        "y": 8,
        "z": 0.3
       },
@@ -112,7 +112,7 @@
     "517": {
      "json": {
       "position": {
-       "x": 63.5,
+       "x": 95.5,
        "y": 4.0,
        "z": 22.0
       },
@@ -1057,7 +1057,7 @@
     "562": {
      "json": {
       "position": {
-       "x": 1.8,
+       "x": 5.0,
        "y": 0,
        "z": 27.6
       },
@@ -1170,6 +1170,489 @@
        "x": 1.0,
        "y": 1.0,
        "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "568": {
+     "json": {
+      "position": {
+       "x": 72,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "569": {
+     "json": {
+      "position": {
+       "x": 72,
+       "y": 0,
+       "z": 17.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "570": {
+     "json": {
+      "position": {
+       "x": 88,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "571": {
+     "json": {
+      "position": {
+       "x": 88,
+       "y": 0,
+       "z": 17.3
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "572": {
+     "json": {
+      "position": {
+       "x": 80,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "573": {
+     "json": {
+      "position": {
+       "x": 68.5,
+       "y": 0,
+       "z": 27.1
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "574": {
+     "json": {
+      "position": {
+       "x": 68.5,
+       "y": 1.35,
+       "z": 26.05
+      },
+      "scale": {
+       "x": 1.42,
+       "y": 1.42,
+       "z": 1.42
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "575": {
+     "json": {
+      "position": {
+       "x": 77.5,
+       "y": 0,
+       "z": 27.1
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "576": {
+     "json": {
+      "position": {
+       "x": 77.5,
+       "y": 1.35,
+       "z": 26.05
+      },
+      "scale": {
+       "x": 1.42,
+       "y": 1.42,
+       "z": 1.42
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "577": {
+     "json": {
+      "position": {
+       "x": 89.0,
+       "y": 0,
+       "z": 27.1
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "578": {
+     "json": {
+      "position": {
+       "x": 64.35,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "579": {
+     "json": {
+      "position": {
+       "x": 95.72,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "580": {
+     "json": {
+      "position": {
+       "x": 89.0,
+       "y": 0,
+       "z": 25.28
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "581": {
+     "json": {
+      "position": {
+       "x": 66.5,
+       "y": 0,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "582": {
+     "json": {
+      "position": {
+       "x": 66.5,
+       "y": 2.35,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "583": {
+     "json": {
+      "position": {
+       "x": 73.6,
+       "y": 0,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "584": {
+     "json": {
+      "position": {
+       "x": 73.6,
+       "y": 2.35,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "585": {
+     "json": {
+      "position": {
+       "x": 82.65,
+       "y": 0,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "586": {
+     "json": {
+      "position": {
+       "x": 82.65,
+       "y": 2.35,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "587": {
+     "json": {
+      "position": {
+       "x": 94.05,
+       "y": 0,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "588": {
+     "json": {
+      "position": {
+       "x": 94.05,
+       "y": 2.35,
+       "z": 24.64
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0.0,
+       "z": 0,
+       "w": 1.0
+      },
+      "parent": 0
+     }
+    },
+    "589": {
+     "json": {
+      "position": {
+       "x": 0.5,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1.0,
+       "y": 1.0,
+       "z": 1.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 1.0,
+       "z": 0,
+       "w": 6.123233995736766e-17
+      },
+      "parent": 0
+     }
+    },
+    "590": {
+     "json": {
+      "position": {
+       "x": 88,
+       "y": 0,
+       "z": 22.0
+      },
+      "scale": {
+       "x": 1,
+       "y": 1,
+       "z": 1
       },
       "rotation": {
        "x": 0,
@@ -1485,6 +1968,132 @@
       "visibleMeshesCollisionMask": 0,
       "invisibleMeshesCollisionMask": 0
      }
+    },
+    "568": {
+     "json": {
+      "src": "assets/Models/castle/throne_floor.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "569": {
+     "json": {
+      "src": "assets/Models/castle/throne_ledge.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "570": {
+     "json": {
+      "src": "assets/Models/castle/throne_floor.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "571": {
+     "json": {
+      "src": "assets/Models/castle/throne_ledge.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "572": {
+     "json": {
+      "src": "assets/Models/castle/throne_runner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "573": {
+     "json": {
+      "src": "assets/Models/castle/throne_gallery.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "574": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "575": {
+     "json": {
+      "src": "assets/Models/castle/throne_gallery.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "576": {
+     "json": {
+      "src": "assets/Models/castle/banner.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "577": {
+     "json": {
+      "src": "assets/Models/castle/throne_apse.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "578": {
+     "json": {
+      "src": "assets/Models/castle/throne_portal.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "579": {
+     "json": {
+      "src": "assets/Models/castle/throne_end.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "580": {
+     "json": {
+      "src": "assets/Models/castle/royal_throne.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "581": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "583": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "585": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "587": {
+     "json": {
+      "src": "assets/Models/castle/brazier.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
+    },
+    "589": {
+     "json": {
+      "src": "assets/Models/castle/entry_gate.gltf",
+      "visibleMeshesCollisionMask": 0,
+      "invisibleMeshesCollisionMask": 0
+     }
     }
    }
   },
@@ -1697,6 +2306,74 @@
       },
       "intensity": 14000,
       "range": 14,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "582": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 1.0,
+       "g": 0.52,
+       "b": 0.22
+      },
+      "intensity": 12500,
+      "range": 9,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "584": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 1.0,
+       "g": 0.52,
+       "b": 0.22
+      },
+      "intensity": 12500,
+      "range": 9,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "586": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 1.0,
+       "g": 0.52,
+       "b": 0.22
+      },
+      "intensity": 12500,
+      "range": 9,
+      "shadow": false,
+      "type": {
+       "$case": "point",
+       "point": {}
+      }
+     }
+    },
+    "588": {
+     "json": {
+      "active": true,
+      "color": {
+       "r": 1.0,
+       "g": 0.52,
+       "b": 0.22
+      },
+      "intensity": 12500,
+      "range": 9,
       "shadow": false,
       "type": {
        "$case": "point",
@@ -1997,6 +2674,121 @@
     "567": {
      "json": {
       "value": "Far Backdrop"
+     }
+    },
+    "568": {
+     "json": {
+      "value": "Throne Floor 1"
+     }
+    },
+    "569": {
+     "json": {
+      "value": "Throne Ledge 1"
+     }
+    },
+    "570": {
+     "json": {
+      "value": "Throne Floor 2"
+     }
+    },
+    "571": {
+     "json": {
+      "value": "Throne Ledge 2"
+     }
+    },
+    "572": {
+     "json": {
+      "value": "Throne Carpet"
+     }
+    },
+    "573": {
+     "json": {
+      "value": "Throne Gallery 1"
+     }
+    },
+    "574": {
+     "json": {
+      "value": "Throne Banner 1"
+     }
+    },
+    "575": {
+     "json": {
+      "value": "Throne Gallery 2"
+     }
+    },
+    "576": {
+     "json": {
+      "value": "Throne Banner 2"
+     }
+    },
+    "577": {
+     "json": {
+      "value": "Throne Stained Glass Wall"
+     }
+    },
+    "578": {
+     "json": {
+      "value": "Throne Entrance Portal"
+     }
+    },
+    "579": {
+     "json": {
+      "value": "Throne End Wall"
+     }
+    },
+    "580": {
+     "json": {
+      "value": "Royal Throne"
+     }
+    },
+    "581": {
+     "json": {
+      "value": "Throne Brazier 1"
+     }
+    },
+    "582": {
+     "json": {
+      "value": "Throne Brazier 1 Light"
+     }
+    },
+    "583": {
+     "json": {
+      "value": "Throne Brazier 2"
+     }
+    },
+    "584": {
+     "json": {
+      "value": "Throne Brazier 2 Light"
+     }
+    },
+    "585": {
+     "json": {
+      "value": "Throne Brazier 3"
+     }
+    },
+    "586": {
+     "json": {
+      "value": "Throne Brazier 3 Light"
+     }
+    },
+    "587": {
+     "json": {
+      "value": "Throne Brazier 4"
+     }
+    },
+    "588": {
+     "json": {
+      "value": "Throne Brazier 4 Light"
+     }
+    },
+    "589": {
+     "json": {
+      "value": "Entry Gate"
+     }
+    },
+    "590": {
+     "json": {
+      "value": "Wolx Spawn"
      }
     }
    }

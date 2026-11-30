@@ -164,7 +164,14 @@ def main():
     ap.add_argument("--out", default=os.path.join(here, "assets/video/intro_map.mp4"))
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--crf", type=int, default=24)
+    ap.add_argument("--audio", default=os.path.join(here, ".intro-build/audio/intro_map.mp3"),
+                    help="pista de música; '' para vídeo mudo")
+    ap.add_argument("--audio-offset", type=float, default=2.5,
+                    help="segundo del tema en el que empieza el vídeo (el groove entra al arrancar el héroe)")
+    ap.add_argument("--audio-fade-out", type=float, default=0.8)
     ap.add_argument("--no-encode", action="store_true")
+    ap.add_argument("--encode-only", action="store_true",
+                    help="reaprovecha los frames ya renderizados")
     args = ap.parse_args()
 
     art = args.art
@@ -211,6 +218,14 @@ def main():
 
     scan = make_scanlines()
     vig = make_vignette()
+
+    if args.encode_only:
+        have = len([n for n in os.listdir(args.frames) if n.endswith(".png")]) if os.path.isdir(args.frames) else 0
+        if have != total_frames:
+            sys.exit("--encode-only necesita %d frames en %s (hay %d)" % (total_frames, args.frames, have))
+        print("reaprovechando %d frames" % have)
+        encode(args, DUR)
+        return
 
     if os.path.isdir(args.frames):
         shutil.rmtree(args.frames)
@@ -374,17 +389,30 @@ def main():
 
     if args.no_encode:
         return
+    encode(args, DUR)
+
+
+def encode(args, DUR):
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
-    cmd = [
-        "ffmpeg", "-y", "-framerate", str(args.fps),
-        "-i", os.path.join(args.frames, "f%04d.png"),
-        "-an", "-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf),
-        "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0",
-        "-movflags", "+faststart", args.out,
-    ]
+    audio = args.audio if args.audio and os.path.exists(args.audio) else None
+    cmd = ["ffmpeg", "-y", "-framerate", str(args.fps),
+           "-i", os.path.join(args.frames, "f%04d.png")]
+    if audio:
+        # el tema entra desplazado para que el groove caiga con el héroe,
+        # y se funde igual que la imagen al principio y al final
+        cmd += ["-ss", "%.3f" % args.audio_offset, "-t", "%.3f" % DUR, "-i", audio,
+                "-map", "0:v", "-map", "1:a",
+                "-af", "afade=in:st=0:d=0.4,afade=out:st=%.3f:d=%.3f"
+                       % (max(0.0, DUR - args.audio_fade_out), args.audio_fade_out),
+                "-c:a", "aac", "-b:a", "128k", "-shortest"]
+    else:
+        cmd += ["-an"]
+    cmd += ["-c:v", "libx264", "-preset", "slow", "-crf", str(args.crf),
+            "-pix_fmt", "yuv420p", "-profile:v", "high", "-level", "4.0",
+            "-movflags", "+faststart", args.out]
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     size = os.path.getsize(args.out)
-    print("video: %s  (%.2f MB, %.2fs)" % (args.out, size / 1e6, DUR))
+    print("video: %s  (%.2f MB, %.2fs, audio=%s)" % (args.out, size / 1e6, DUR, audio or "mudo"))
     print("INTRO_DURATION=%.2f" % DUR)
 
 

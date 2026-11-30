@@ -1,8 +1,10 @@
-import { engine, Transform, Material } from '@dcl/sdk/ecs'
-import { Color3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
 import { playerPos } from './player'
+import { setHeroBounds, placeHero } from './hero'
+import { MIN_X, BOSS, SKIP_TO_BOSS } from './config'
 import { spawnEnemy, enemies } from './enemies'
+import { sfx } from './sfx'
+import { initializeZoneGate, setZoneGateOpen } from './zoneGate'
 
 /** Zonas del pasillo: cada una se activa al cruzar su X. */
 type Zone = { triggerX: number; spawned: boolean; spawn: () => void }
@@ -10,7 +12,7 @@ type Zone = { triggerX: number; spawned: boolean; spawn: () => void }
 const zones: Zone[] = [
   {
     triggerX: 0, spawned: false,
-    spawn: () => { spawnEnemy('bat', 14); spawnEnemy('bat', 18) }
+    spawn: () => { spawnEnemy('bat', 14) }
   },
   {
     triggerX: 20, spawned: false,
@@ -24,8 +26,20 @@ const zones: Zone[] = [
 
 let runTime = 0
 
+let skipped = false
+
 export function waveSystem(dt: number) {
-  if (gs.phase !== 'playing') return
+  initializeZoneGate()
+  if (gs.phase !== 'playing' || gs.stage !== 'castle') return
+  // atajo de pruebas: pasillo superado, héroe en la puerta de la sala
+  if (SKIP_TO_BOSS && !skipped) {
+    skipped = true
+    for (const z of zones) z.spawned = true
+    gs.zone = zones.length
+    gs.doorOpen = true
+    openDoor()
+    placeHero(63)
+  }
   runTime += dt
   // tras un reload/reset la posición del avatar tarda unos frames en asentarse
   if (runTime < 1.5) return
@@ -37,6 +51,7 @@ export function waveSystem(dt: number) {
     if (!z.spawned && pp.x >= z.triggerX) {
       z.spawned = true
       gs.zone = i + 1
+      sfx('alert')
       z.spawn()
     }
   }
@@ -44,36 +59,24 @@ export function waveSystem(dt: number) {
   // puerta: se abre cuando todas las zonas están limpias
   if (!gs.doorOpen && zones.every(z => z.spawned) && enemies.length === 0) {
     gs.doorOpen = true
+    sfx('door')
     openDoor()
-  }
-  // victoria al llegar a la puerta abierta
-  if (gs.doorOpen && pp.x > 60.5) {
-    gs.phase = 'victory'
   }
 }
 
 function openDoor() {
-  const door = engine.getEntityOrNullByName('Boss Door')
-  if (!door) return
-  Material.setPbrMaterial(door, {
-    emissiveColor: Color3.create(0.4, 1, 1),
-    emissiveIntensity: 8
-  })
-  // la puerta se hunde en el suelo
-  const t = Transform.getMutable(door)
-  t.position.y = -1.6
+  setHeroBounds(MIN_X, BOSS.arenaMax)
+  setZoneGateOpen(true)
+}
+
+/** Cierra la puerta tras el héroe al empezar el combate con Wolx. */
+export function closeDoor() {
+  if (setZoneGateOpen(false)) sfx('door')
 }
 
 onReset(() => {
   runTime = 0
+  skipped = false
   for (const z of zones) z.spawned = false
-  const door = engine.getEntityOrNullByName('Boss Door')
-  if (door) {
-    const t = Transform.getMutable(door)
-    t.position.y = 2
-    Material.setPbrMaterial(door, {
-      emissiveColor: Color3.create(1, 0.25, 0.85),
-      emissiveIntensity: 3
-    })
-  }
+  setZoneGateOpen(false, true)
 })

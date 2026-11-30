@@ -5,6 +5,7 @@
 | `anim2glb.py` | Convierte clips `.anim` nativos del unity-explorer (`Explorer/Assets/DCL/AvatarRendering/AvatarShape/Assets/Animations/`) a `_emote.glb`, usando un emote oficial como plantilla de esqueleto. `EMOTE_MODE=jump\|fall\|land\|run\|runpunch` (runpunch fusiona piernas de Jog + brazos de `Punch.glb`, 5º argumento). |
 | `render_fist.py` | Render headless en Blender de un Galactic Gauntlet (wearable `Space_Arms.glb`) con el puño hacia +X y fondo transparente. `blender -b --factory-startup -P render_fist.py -- Space_Arms.glb out.png pulse\|cannon` |
 | `compose_fx.py` | Compone el sprite final del proyectil (puño + aura + estela + líneas de velocidad) y genera las variantes `_R`/`_L`. `python3 compose_fx.py <dir con fist_*.png> <dir salida> <preview.png>` |
+| `gen_sfx.py` | Sintetiza con numpy los 38 efectos y las 2 camas de ambiente en bucle de `assets/audio/fx/` (sin samples externos: osciladores, barridos, formantes para los rugidos de Wolx, saturación y eco). Normaliza cada clip a una sonoridad RMS objetivo, así que la mezcla sale cuadrada. Las camas van en `.ogg` con la cola fundida con la cabeza: en `.mp3` se oiría la junta del bucle. `python3 tools/gen_sfx.py assets/audio/fx tools/ref/sfx_preview.mp3` — el segundo argumento escribe una tira con todos seguidos (4 s de cada bucle) para repasarlos. El volumen fino de cada efecto se retoca en `src/sfx.ts` sin regenerar nada. |
 
 Tras añadir un `_emote.glb` nuevo: reiniciar el dev server **y** relanzar el Explorer (cachea los fallos de carga de emotes toda la sesión).
 

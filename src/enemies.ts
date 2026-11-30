@@ -1,27 +1,39 @@
-import { engine, Entity, Transform, MeshRenderer, Material } from '@dcl/sdk/ecs'
+import { Animator, ColliderLayer, engine, Entity, GltfContainer, Transform, MeshRenderer, Material } from '@dcl/sdk/ecs'
 import { Color3, Color4, Quaternion, Vector3 } from '@dcl/sdk/math'
 import { gs, onReset } from './gameState'
-import { ENEMY, LANE_Z } from './config'
+import { COMBAT, ENEMY, LANE_Z, MAX_X, MIN_X } from './config'
 import { playerPos, damagePlayer } from './player'
 import { projectiles, removeProjectile, spawnProjectile, spawnPop } from './projectiles'
+import { sfx } from './sfx'
+import { setFxMaterial } from './fxSprite'
+import { spawnPickup } from './pickups'
 
 export type EnemyKind = 'bat' | 'viper' | 'spitter'
 
 type EnemyState = {
   root: Entity
-  parts: Entity[]
   kind: EnemyKind
   hp: number
+  maxHp: number
+  /** Barra de vida: fondo sin padre (no hereda hitFlash ni giro) y relleno hijo del fondo. */
+  barBg: Entity
+  barFill: Entity
   x: number
   y: number
   homeX: number
+  homeY: number
+  /** Murciélago: X de la trayectoria de picado a diveSpeed, que marca el descenso; el modelo avanza más lento en X. */
+  aimX: number
   state: string
   t: number
   dir: number
   hitFlash: number
+  /** Murciélago: segundos hasta poder volver a morder. */
+  biteCd: number
   beam?: Entity
-  wingL?: Entity
-  wingR?: Entity
+  signal?: Entity
+  model: Entity
+  anim: string
 }
 
 export const enemies: EnemyState[] = []
@@ -29,63 +41,96 @@ export const enemies: EnemyState[] = []
 const NEON_PURPLE = Color3.create(0.85, 0.3, 1)
 const NEON_GREEN = Color3.create(0.3, 1, 0.45)
 const NEON_MAGENTA = Color3.create(1, 0.25, 0.85)
-const DARK = Color4.create(0.07, 0.06, 0.1, 1)
+const BAR_W = 0.9
+const BAR_H = 0.16
+const BAR_INNER = 0.86
+const BAR_Z = LANE_Z - 0.9 // por delante del modelo, hacia la cámara
 
-function part(parent: Entity, pos: Vector3, scale: Vector3, emissive: Color3, intensity = 2, rotDeg?: Vector3): Entity {
-  const e = engine.addEntity()
-  Transform.create(e, {
-    parent,
-    position: pos,
-    scale,
-    rotation: rotDeg ? Quaternion.fromEulerDegrees(rotDeg.x, rotDeg.y, rotDeg.z) : Quaternion.Identity()
-  })
-  MeshRenderer.setBox(e)
-  Material.setPbrMaterial(e, {
-    albedoColor: DARK,
-    emissiveColor: emissive,
-    emissiveIntensity: intensity,
-    metallic: 0.3,
-    roughness: 0.6
-  })
-  return e
+const VIPER_LIME = Color3.create(0xa6 / 255, 1, 0)
+// Centro del morro de viper.glb en los fotogramas de attack, con X invertida y escala ×2.2.
+const VIPER_MOUTH = [
+  { time: 0, position: Vector3.create(-1.087, 1.018, 0.48) },
+  { time: 0.3, position: Vector3.create(-1.065, 1.377, 0.48) },
+  { time: 0.85, position: Vector3.create(-0.938, 1.685, 0.48) },
+  { time: 0.93, position: Vector3.create(-0.928, 0.6, 0.48) },
+  { time: 1.05, position: Vector3.create(-0.968, 0.65, 0.48) },
+  { time: 1.25, position: Vector3.create(-1.087, 1.018, 0.48) }
+]
+
+/** Un murciélago genera una bandada de ENEMY.bat.flockSize repartida en X y con picados desfasados. */
+export function spawnEnemy(kind: EnemyKind, x: number) {
+  if (kind !== 'bat') return spawnOne(kind, x, 0, 1 + Math.random())
+  const { flockSize, flockSpread, flockLift, hoverY, attackStagger } = ENEMY.bat
+  for (let i = 0; i < flockSize; i++) {
+    const offset = (i - (flockSize - 1) / 2) * flockSpread
+    const bx = Math.min(MAX_X - 0.5, Math.max(MIN_X + 0.5, x + offset))
+    spawnOne('bat', bx, hoverY + (i % 3) * flockLift, 1 + i * attackStagger + Math.random() * 0.4)
+  }
 }
 
-export function spawnEnemy(kind: EnemyKind, x: number) {
+function spawnOne(kind: EnemyKind, x: number, homeY: number, delay: number) {
   const root = engine.addEntity()
+  const model = engine.addEntity()
+  const barBg = engine.addEntity()
+  const barFill = engine.addEntity()
+  const loopClip = kind === 'bat' ? 'fly' : 'idle'
   const spec: EnemyState = {
-    root, parts: [], kind, hp: ENEMY[kind].hp, x, y: 0, homeX: x,
-    state: 'idle', t: 1 + Math.random(), dir: -1, hitFlash: 0
+    root, kind, hp: ENEMY[kind].hp, maxHp: ENEMY[kind].hp, barBg, barFill, x, y: homeY, homeX: x, homeY, aimX: x,
+    state: 'idle', t: delay, dir: -1, hitFlash: 0, biteCd: 0, model, anim: loopClip
   }
-  if (kind === 'bat') {
-    spec.y = ENEMY.bat.hoverY
-    // cuerpo + alas de neón púrpura
-    spec.parts.push(part(root, Vector3.create(0, 0, 0), Vector3.create(0.45, 0.35, 0.3), NEON_PURPLE, 1.2))
-    spec.wingL = part(root, Vector3.create(-0.45, 0.1, 0), Vector3.create(0.55, 0.06, 0.3), NEON_PURPLE, 1.6)
-    spec.wingR = part(root, Vector3.create(0.45, 0.1, 0), Vector3.create(0.55, 0.06, 0.3), NEON_PURPLE, 1.6)
-    spec.parts.push(spec.wingL, spec.wingR)
-  } else if (kind === 'viper') {
-    // serpiente negra con rayas verdes: base, cuerpo, cabeza a la altura del rayo
-    spec.parts.push(part(root, Vector3.create(0, 0.25, 0), Vector3.create(0.75, 0.5, 0.75), NEON_GREEN, 1.2))
-    spec.parts.push(part(root, Vector3.create(0, 0.85, 0), Vector3.create(0.5, 0.8, 0.5), NEON_GREEN, 1.5))
-    spec.parts.push(part(root, Vector3.create(0, ENEMY.viper.beamY, 0), Vector3.create(0.5, 0.38, 0.7), NEON_GREEN, 2))
-  } else {
-    // flor spitter: tronco + pétalos puntiagudos magenta
-    spec.parts.push(part(root, Vector3.create(0, 0.8, 0), Vector3.create(0.35, 1.6, 0.35), NEON_MAGENTA, 1.2))
-    spec.parts.push(part(root, Vector3.create(0, 1.9, 0), Vector3.create(1.1, 0.14, 0.25), NEON_MAGENTA, 1.8, Vector3.create(0, 0, 25)))
-    spec.parts.push(part(root, Vector3.create(0, 1.9, 0), Vector3.create(1.1, 0.14, 0.25), NEON_MAGENTA, 1.8, Vector3.create(0, 0, -25)))
-    spec.parts.push(part(root, Vector3.create(0, 2.0, 0), Vector3.create(0.14, 0.9, 0.25), NEON_MAGENTA, 1.8))
+  // Oculta (escala 0) hasta el primer golpe que no mata.
+  Transform.create(barBg, { position: Vector3.create(x, gs.floorY + homeY + ENEMY[kind].barY, BAR_Z), scale: Vector3.Zero() })
+  MeshRenderer.setPlane(barBg)
+  setFxMaterial(barBg, 'meter-frame', Color3.White(), 1, 0.55)
+  Transform.create(barFill, { parent: barBg, position: Vector3.create(0, 0, -0.01) })
+  MeshRenderer.setPlane(barFill)
+  Material.setBasicMaterial(barFill, { diffuseColor: Color4.create(1, 0.2, 0.25, 1), castShadows: false })
+  Transform.create(root, { position: Vector3.create(x, gs.floorY + spec.y, LANE_Z) })
+  // El murciélago de Tripo mide 1 m y tiene el pivote en los pies: va en un hijo escalado y centrado.
+  // Los clips de esqueleto los genera tools/animate_enemies.py: bat fly/dive, viper y spitter idle/attack.
+  // La flor (Spitter) de Tripo mide 1 m con pivote en los pies: ×2.7 para igualar el provisional (cabeza a ~2 m).
+  // La Viper de Tripo mide 0,76 m de alto con pivote en los pies: ×2.2 para igualar el provisional (~1,7 m).
+  if (kind === 'viper') {
+    Transform.create(model, { parent: root, scale: Vector3.create(2.2, 2.2, 2.2) })
+  } else if (kind === 'spitter') {
+    Transform.create(model, { parent: root, scale: Vector3.create(2.7, 2.7, 2.7) })
+  } else if (kind === 'bat') {
+    // En Explorer sale de espaldas: se gira 180° en Y para que mire a cámara.
+    // El clip fly ya hace subir y bajar el cuerpo con cada aleteo: sin tween, a la altura media del antiguo vaivén.
+    Transform.create(model, {
+      parent: root, position: Vector3.create(0, -0.5, 0), rotation: Quaternion.fromEulerDegrees(0, 180, 0), scale: Vector3.create(2, 2, 2)
+    })
   }
-  Transform.create(root, { position: Vector3.create(x, spec.y, LANE_Z) })
+  GltfContainer.create(model, {
+    src: `assets/Models/campaign/${kind}.glb`,
+    visibleMeshesCollisionMask: ColliderLayer.CL_NONE,
+    invisibleMeshesCollisionMask: ColliderLayer.CL_NONE
+  })
+  const clips = kind === 'bat' ? ['fly', 'dive'] : ['idle', 'attack']
+  Animator.create(model, {
+    states: clips.map((clip) => ({ clip, playing: clip === loopClip, loop: clip !== 'attack', shouldReset: false }))
+  })
+  if (kind !== 'bat') {
+    const signal = engine.addEntity()
+    spec.signal = signal
+    const color = kind === 'viper' ? VIPER_LIME : NEON_MAGENTA
+    Transform.create(signal, {
+      parent: root, position: kind === 'viper' ? VIPER_MOUTH[0].position : Vector3.create(0, 2, 0),
+      scale: Vector3.Zero()
+    })
+    MeshRenderer.setPlane(signal)
+    setFxMaterial(signal, 'charge-crystal', color, 1, 1.4)
+  }
   enemies.push(spec)
   gs.totalSpawned++
-  return spec
 }
 
 function killEnemy(e: EnemyState) {
   const color = e.kind === 'bat' ? NEON_PURPLE : e.kind === 'viper' ? NEON_GREEN : NEON_MAGENTA
+  if (e.kind !== 'bat') sfx(e.kind === 'viper' ? 'die_viper' : 'die_spitter')
   spawnPop(e.x, e.y + 1, color, 1.2)
-  if (e.beam) engine.removeEntity(e.beam)
-  engine.removeEntityWithChildren(e.root)
+  spawnPickup(e.x, e.y + (e.kind === 'bat' ? 0 : 1), e.homeX)
+  removeEnemyEntities(e)
   const i = enemies.indexOf(e)
   if (i >= 0) enemies.splice(i, 1)
   gs.kills++
@@ -97,10 +142,25 @@ function hitEnemy(e: EnemyState, damage: number, knockDir: number) {
   e.hitFlash = 0.15
   if (e.kind === 'bat') e.x += knockDir * 0.5
   if (e.hp <= 0) killEnemy(e)
+  else {
+    sfx('hit')
+    // El relleno se acorta desde la derecha: ancho = ratio, desplazado para quedar anclado a la izquierda.
+    const ratio = e.hp / e.maxHp
+    Transform.getMutable(e.barBg).scale = Vector3.create(BAR_W, BAR_H, 1)
+    const fill = Transform.getMutable(e.barFill)
+    fill.scale = Vector3.create(BAR_INNER * ratio, 0.42, 1)
+    fill.position = Vector3.create(-BAR_INNER * (1 - ratio) / 2, 0, -0.01)
+  }
+}
+
+function removeEnemyEntities(e: EnemyState) {
+  if (e.beam) engine.removeEntity(e.beam)
+  engine.removeEntityWithChildren(e.root)
+  engine.removeEntityWithChildren(e.barBg)
 }
 
 export function enemySystem(dt: number) {
-  if (gs.phase === 'dead') return
+  if (gs.phase !== 'playing') return
   const pp = playerPos()
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i]
@@ -114,7 +174,14 @@ export function enemySystem(dt: number) {
     // aplicar transform
     const t = Transform.getMutable(e.root)
     t.position.x = e.x
-    t.position.y = e.y
+    t.position.y = gs.floorY + e.y
+    const scale = 1 + Math.max(0, e.hitFlash) * 0.6
+    t.scale = Vector3.create(scale, scale, scale)
+    // La cabeza del GLB queda en -X local en Explorer (glTFast invierte X): sin girar mira a la izquierda.
+    if (e.kind === 'viper') t.rotation = Quaternion.fromEulerDegrees(0, e.dir < 0 ? 0 : 180, 0)
+    const bar = Transform.getMutable(e.barBg).position
+    bar.x = e.x
+    bar.y = gs.floorY + e.y + ENEMY[e.kind].barY
 
     // colisión con proyectiles del jugador
     for (let j = projectiles.length - 1; j >= 0; j--) {
@@ -122,12 +189,15 @@ export function enemySystem(dt: number) {
       if (p.owner !== 'player' || p.hitIds.has(e.root as number)) continue
       const pt = Transform.get(p.entity).position
       const cy = e.kind === 'bat' ? e.y : e.y + 1
-      if (Math.abs(pt.x - e.x) < p.radius + 0.5 && Math.abs(pt.y - cy) < p.radius + 0.9) {
+      const verticalRadius = e.kind === 'bat' && e.state === 'idle' && p.kind !== 'bomb'
+        ? Math.min(p.radius, COMBAT[p.kind].radius)
+        : p.radius
+      if (Math.abs(pt.x - e.x) < p.radius + 0.5 && Math.abs(pt.y - gs.floorY - cy) < verticalRadius + 0.9) {
         const knockDir = p.vx > 0 ? 1 : -1
         p.hitIds.add(e.root as number)
         if (p.kind === 'pulse') removeProjectile(p) // el cañonazo atraviesa
         hitEnemy(e, p.damage, knockDir)
-        spawnPop(pt.x, pt.y, Color3.create(1, 1, 1), 0.6)
+        spawnPop(pt.x, pt.y - gs.floorY, Color3.create(1, 1, 1), 0.6)
         break
       }
     }
@@ -136,65 +206,93 @@ export function enemySystem(dt: number) {
 
 function updateBat(e: EnemyState, dt: number, pp: Vector3 | null) {
   const spec = ENEMY.bat
-  // aleteo
-  const flap = Math.sin(engineTime * 14) * 28
-  if (e.wingL) Transform.getMutable(e.wingL).rotation = Quaternion.fromEulerDegrees(0, 0, flap)
-  if (e.wingR) Transform.getMutable(e.wingR).rotation = Quaternion.fromEulerDegrees(0, 0, -flap)
-
   if (e.state === 'idle') {
-    e.y = spec.hoverY + Math.sin(engineTime * 2.5 + e.homeX) * 0.3
-    e.x += Math.sin(engineTime * 0.8 + e.homeX * 2) * dt * 1.2
+    e.y = e.homeY + Math.sin(engineTime * 2.5 + e.homeX) * 0.3
+    e.x += Math.sin(engineTime * spec.idleFreqX + e.homeX * 2) * dt * spec.idleSpeedX
     if (pp && Math.abs(pp.x - e.x) < spec.aggroRange && e.t <= 0) {
       e.state = 'dive'
+      e.aimX = e.x
+      playAnim(e, 'dive')
     }
   } else if (e.state === 'dive') {
     if (!pp) return
-    const tx = pp.x
     const ty = pp.y + (gs.crouching ? 0.5 : 0.9)
-    const dx = tx - e.x
+    const dx = pp.x - e.aimX
     const dy = ty - e.y
     const d = Math.sqrt(dx * dx + dy * dy)
-    if (d < 0.1 || e.y < 0.3) { e.state = 'recover'; e.t = 0.4; return }
-    e.x += (dx / d) * spec.diveSpeed * dt
+    // El margen de un paso evita que tiemble alrededor del objetivo con pocos fps.
+    if (d <= Math.max(0.1, spec.diveSpeed * dt) || e.y < 0.3) { enterLow(e); return }
+    const aimStep = (dx / d) * spec.diveSpeed * dt
+    e.aimX += aimStep
     e.y += (dy / d) * spec.diveSpeed * dt
+    const gap = pp.x - e.x
+    e.x += Math.sign(gap) * Math.min(Math.abs(gap), Math.abs(aimStep) * spec.diveSpeedX / spec.diveSpeed)
+  } else if (e.state === 'low') {
+    // Se queda abajo lowTime aunque el jugador se aleje; e.t lo descuenta enemySystem.
+    if (e.t <= 0) { e.state = 'recover'; return }
+    if (pp) {
+      const dx = pp.x - e.x
+      e.x += Math.sign(dx) * Math.min(Math.abs(dx), spec.lowSpeedX * dt)
+      const ty = pp.y + (gs.crouching ? 0.5 : 0.9) + Math.sin(engineTime * 4 + e.homeX) * 0.15
+      const dy = ty - e.y
+      e.y += Math.sign(dy) * Math.min(Math.abs(dy), spec.lowSpeed * dt)
+    }
   } else { // recover
     e.y += 3.5 * dt
-    if (e.y >= spec.hoverY) { e.y = spec.hoverY; e.state = 'idle'; e.t = 1.2 + Math.random() }
+    if (e.y >= e.homeY) { e.y = e.homeY; e.state = 'idle'; e.t = 1.2 + Math.random() * 1.5 }
   }
-  // picadura por contacto
-  if (pp) {
+  // picadura por contacto: como mucho una cada biteCooldown; morder en picado lo deja abajo
+  if (e.biteCd > 0) e.biteCd -= dt
+  if (pp && e.biteCd <= 0) {
     const dx = pp.x - e.x
     const dy = (pp.y + 0.9) - e.y
     if (Math.abs(dx) < spec.touchRadius && Math.abs(dy) < 1.0) {
       damagePlayer(spec.touchDamage)
-      e.state = 'recover'
-      e.t = 0.6
+      e.biteCd = spec.biteCooldown
+      if (e.state === 'dive') enterLow(e)
     }
   }
 }
 
+function enterLow(e: EnemyState) {
+  e.state = 'low'
+  e.t = ENEMY.bat.lowTime
+  playAnim(e, 'fly')
+}
+
 function updateViper(e: EnemyState, dt: number, pp: Vector3 | null) {
   const spec = ENEMY.viper
-  const head = e.parts[2]
   if (e.state === 'idle') {
-    setFlash(head, 2 + Math.sin(engineTime * 3))
+    // Repta hacia el jugador entre disparos; nunca en telegraph/fire (rayo y señal usan e.x/e.dir fijos).
+    const gap = pp ? Math.abs(pp.x - e.x) : 0
+    if (pp && gap < spec.aggroRange && gap > spec.minDist) {
+      e.dir = pp.x < e.x ? -1 : 1
+      e.x = Math.min(MAX_X - 0.5, Math.max(MIN_X + 0.5, e.x + e.dir * spec.walkSpeed * dt))
+    }
     if (e.t <= 0 && pp && Math.abs(pp.x - e.x) < spec.range) {
       e.state = 'telegraph'
+      playAnim(e, 'attack')
+      sfx('viper_charge')
       e.t = spec.telegraphTime
       e.dir = pp.x < e.x ? -1 : 1
     }
   } else if (e.state === 'telegraph') {
     // brilla cada vez más fuerte antes de disparar
-    setFlash(head, 3 + (spec.telegraphTime - e.t) * 9)
+    if (e.signal !== undefined) Transform.getMutable(e.signal).position = viperMouthAt(spec.telegraphTime - e.t)
+    setSignal(e, 0.12 + Math.min(1, (spec.telegraphTime - e.t) / spec.telegraphTime) * 0.45)
     if (e.t <= 0) {
       e.state = 'fire'
+      sfx('viper_beam')
       e.t = spec.beamTime
-      e.beam = makeBeam(e, spec)
+      e.beam = makeBeam(spec.beamLen)
+      positionViperBeam(e, e.beam, spec.telegraphTime, spec.beamLen)
+      setSignal(e, 0)
     }
   } else if (e.state === 'fire') {
+    const mouthX = positionViperBeam(e, e.beam!, spec.telegraphTime + spec.beamTime - e.t, spec.beamLen)
     if (pp && !gs.crouching) {
-      const beamStart = e.dir > 0 ? e.x : e.x - spec.beamLen
-      const beamEnd = e.dir > 0 ? e.x + spec.beamLen : e.x
+      const beamStart = e.dir > 0 ? mouthX : mouthX - spec.beamLen
+      const beamEnd = e.dir > 0 ? mouthX + spec.beamLen : mouthX
       if (pp.x > beamStart - 0.3 && pp.x < beamEnd + 0.3 && pp.y < 1.1) {
         damagePlayer(spec.damage)
       }
@@ -203,23 +301,39 @@ function updateViper(e: EnemyState, dt: number, pp: Vector3 | null) {
       if (e.beam) { engine.removeEntity(e.beam); e.beam = undefined }
       e.state = 'idle'
       e.t = spec.idleTime
-      setFlash(head, 4)
+      playAnim(e, 'idle')
     }
   }
 }
 
-function makeBeam(e: EnemyState, spec: typeof ENEMY.viper): Entity {
+function viperMouthAt(time: number): Vector3 {
+  for (let i = 1; i < VIPER_MOUTH.length; i++) {
+    const next = VIPER_MOUTH[i]
+    if (time <= next.time) {
+      const prev = VIPER_MOUTH[i - 1]
+      return Vector3.lerp(prev.position, next.position, (time - prev.time) / (next.time - prev.time))
+    }
+  }
+  return VIPER_MOUTH[VIPER_MOUTH.length - 1].position
+}
+
+function positionViperBeam(e: EnemyState, beam: Entity, time: number, length: number): number {
+  const mouth = viperMouthAt(time)
+  const scale = 1 + Math.max(0, e.hitFlash) * 0.6
+  const mouthX = e.x - e.dir * mouth.x * scale
+  Transform.getMutable(beam).position = Vector3.create(
+    mouthX + e.dir * length / 2,
+    gs.floorY + e.y + mouth.y * scale,
+    LANE_Z - e.dir * mouth.z * scale
+  )
+  return mouthX
+}
+
+function makeBeam(length: number): Entity {
   const beam = engine.addEntity()
-  Transform.create(beam, {
-    position: Vector3.create(e.x + e.dir * spec.beamLen / 2, spec.beamY, LANE_Z),
-    scale: Vector3.create(spec.beamLen, 0.18, 0.18)
-  })
-  MeshRenderer.setBox(beam)
-  Material.setPbrMaterial(beam, {
-    albedoColor: Color4.create(0.4, 1, 0.5, 0.9),
-    emissiveColor: NEON_GREEN,
-    emissiveIntensity: 6
-  })
+  Transform.create(beam, { scale: Vector3.create(length, 0.6, 1) })
+  MeshRenderer.setPlane(beam)
+  setFxMaterial(beam, 'fractured-beam', VIPER_LIME, 1, 1.8)
   return beam
 }
 
@@ -227,6 +341,14 @@ function updateSpitter(e: EnemyState, dt: number, pp: Vector3 | null) {
   const spec = ENEMY.spitter
   if (e.state === 'idle') {
     if (e.t <= 0 && pp && Math.abs(pp.x - e.x) < spec.range) {
+      e.state = 'telegraph'
+      e.t = 0.55
+      playAnim(e, 'attack')
+      sfx('alert', 0.5)
+    }
+  } else if (e.state === 'telegraph') {
+    setSignal(e, 0.18 + 0.6 * (1 - Math.max(0, e.t) / 0.55))
+    if (e.t <= 0 && pp) {
       // lanzar bomba en parábola hacia la posición actual del jugador
       const T = spec.flightTime
       const g = 9.8
@@ -235,24 +357,31 @@ function updateSpitter(e: EnemyState, dt: number, pp: Vector3 | null) {
       spawnProjectile({
         x: e.x, y: spec.bombY0, vx, vy, gravity: g,
         life: 4, damage: spec.damage, radius: 0.3,
-        owner: 'enemy', kind: 'bomb',
-        color: NEON_MAGENTA, scale: 0.3, sphere: true
+        owner: 'enemy', kind: 'bomb'
       })
+      sfx('spit')
       e.state = 'cool'
       e.t = spec.idleTime
+      setSignal(e, 0)
     }
-  } else if (e.t <= 0) {
-    e.state = 'idle'
-    e.t = 0.1
+  } else {
+    // el clip attack acaba ~0,45 s después de escupir; luego vuelve el balanceo
+    if (e.t < spec.idleTime - 0.45) playAnim(e, 'idle')
+    if (e.t <= 0) {
+      e.state = 'idle'
+      e.t = 0.1
+    }
   }
-  // pétalos giran lentamente
-  const headSpin = e.parts[3]
-  if (headSpin) Transform.getMutable(headSpin).rotation = Quaternion.fromEulerDegrees(0, 0, engineTime * 40 % 360)
 }
 
-function setFlash(entity: Entity, intensity: number) {
-  const m = Material.getMutable(entity)
-  if (m.material?.$case === 'pbr') m.material.pbr.emissiveIntensity = intensity
+function playAnim(e: EnemyState, clip: string) {
+  if (e.anim === clip) return
+  e.anim = clip
+  Animator.playSingleAnimation(e.model, clip, true)
+}
+
+function setSignal(e: EnemyState, scale: number) {
+  if (e.signal !== undefined) Transform.getMutable(e.signal).scale = Vector3.create(scale, scale, 1)
 }
 
 let engineTime = 0
@@ -260,9 +389,7 @@ export function enemyClockSystem(dt: number) { engineTime += dt }
 
 onReset(() => {
   for (let i = enemies.length - 1; i >= 0; i--) {
-    const e = enemies[i]
-    if (e.beam) engine.removeEntity(e.beam)
-    engine.removeEntityWithChildren(e.root)
+    removeEnemyEntities(enemies[i])
     enemies.splice(i, 1)
   }
 })

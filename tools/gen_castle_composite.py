@@ -5,8 +5,8 @@ Escribe assets/scene/main.composite a partir de tools/castle_layout.py.
 
 El composite es la fuente de verdad de la escena: `sdk-commands` lo compila a
 main.crdt al arrancar o construir. Aqui se juntan dos cosas:
-  * los colliders invisibles del pasillo (suelo, muros, barreras, puerta del boss),
-    que son los que define la jugabilidad y NO cambian;
+  * los colliders invisibles del carril (suelo, muros, barreras y puerta del boss)
+    y el punto de aparicion del jefe;
   * los GltfContainer del escenario de castillo, que salen del layout.
 Los modelos van sin collider (mask 0): quien frena al jugador son las cajas invisibles.
 """
@@ -44,13 +44,13 @@ def box_collider(name, pos, scale):
                                'mesh': {'$case': 'box', 'box': {}}}}
     return eid
 
-# ── 1. colliders del pasillo (invisibles: el aspecto lo ponen los GLB) ────────
-box_collider('Floor Collider',    (32.0, -0.1, 22.0),  (64, 0.2, 10))
-box_collider('Back Wall Collider',(32.0, 4.0, 25.5),   (64, 8, 1))
-box_collider('Front Barrier',     (32.0, 4.0, 20.0),   (64, 8, 0.3))
-box_collider('Back Barrier',      (32.0, 4.0, 23.8),   (64, 8, 0.3))
+# ── 1. colliders del carril (invisibles: el aspecto lo ponen los modelos) ────
+box_collider('Floor Collider',    (48.0, -0.1, 22.0),  (96, 0.2, 10))
+box_collider('Back Wall Collider',(48.0, 4.0, 25.5),   (96, 8, 1))
+box_collider('Front Barrier',     (48.0, 4.0, 20.0),   (96, 8, 0.3))
+box_collider('Back Barrier',      (48.0, 4.0, 23.8),   (96, 8, 0.3))
 box_collider('Left Wall',         (0.5, 4.0, 22.0),    (1, 8, 10))
-box_collider('Right Wall',        (63.5, 4.0, 22.0),   (1, 8, 10))
+box_collider('Right Wall',        (95.5, 4.0, 22.0),   (1, 8, 10))
 
 # ── 2. puerta del boss: unico primitivo que sigue viendose ────────────────────
 door = new_entity('Boss Door')
@@ -83,6 +83,8 @@ for e in L.LAYOUT:
             'shadow': False,
             'type': {'$case': 'point', 'point': {}}}}
 
+xform(new_entity('Wolx Spawn'), (88, 0, L.LANE_Z))
+
 # ── 4. volcado ────────────────────────────────────────────────────────────────
 components = [
     ('core::Transform', transforms),
@@ -108,5 +110,5 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 with open(OUT, 'w') as f:
     json.dump(out, f, indent=1)
     f.write('\n')
-print('%s: %d entidades (%d GLB, %d luces, %d colliders)'
+print('%s: %d entidades (%d modelos, %d luces, %d colliders)'
       % (OUT, len(names), len(gltfs), len(lights), len(colliders)))
